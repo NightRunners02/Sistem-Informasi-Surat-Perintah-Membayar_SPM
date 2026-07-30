@@ -1,0 +1,99 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Base transitions on app-wrapper and components so that toggling is smooth and premium */
+#app-wrapper, #app-wrapper * {
+  transition-property: background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+/* ----------------------------------------------------
+   NIGHT / DARK MODE OVERRIDES (Scoped via .dark class)
+   ---------------------------------------------------- */
+.dark {
+  color-scheme: dark;
+}
+
+/* ----------------------------------------------------
+   PRINT STYLING RULES & MEDIA OVERRIDES
+   ---------------------------------------------------- */
+@media print {
+  /* Hide standard non-printable blocks */
+  #state-emboss-navbar, #app-sidebar-nav, #dashboard-offline-container, button, select, label, .no-print, #btn-theme-toggle, footer, header {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  body, html, #root, #app-wrapper {
+    background: white !important;
+    background-color: white !important;
+    color: black !important;
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
+    box-shadow: none !important;
+  }
+
+  /* Make sure printing area remains visible and fits paper precisely */
+  #print-preview-modal-content {
+    background: white !important;
+    color: black !important;
+    box-shadow: none !important;
+    border: none !important;
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    padding: 20px !important;
+    margin: 0 !important;
+    z-index: 99999 !important;
+    display: block !important;
+  }
+
+  #print-preview-modal-content * {
+    color: #000000 !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    border-color: #4b5563 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
+/* Custom animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes rain {
+  0% { transform: translateY(-20px); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes snow {
+  0% { transform: translateY(-30px); }
+  100% { transform: translateY(0); }
+}

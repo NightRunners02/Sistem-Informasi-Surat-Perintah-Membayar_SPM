@@ -1,0 +1,365 @@
+1356:                : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800"
+1369:                : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800"
+1382:                : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800"
+1395:                : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800"
+1408:                : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800"
+1421:                : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800"
+1434:                : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800"
+1447:                : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 animate-pulse-subtle"
+1461:              <form onSubmit={handleCreateSKPD} className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+1462:                <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+1468:                    <label className="block text-slate-650 dark:text-slate-400 mb-1 font-semibold">Nama SKPD</label>
+1475:                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-medium"
+1479:                    <label className="block text-slate-655 dark:text-slate-400 mb-1 font-semibold">Kode SKPD Pemda</label>
+1486:                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono font-medium"
+1490:                    <label className="block text-slate-655 dark:text-slate-400 mb-1 font-semibold">Nama Kepala SKPD (Pimpinan)</label>
+1497:                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-medium"
+1501:                    <label className="block text-slate-655 dark:text-slate-400 mb-1 font-semibold">Email Instansi</label>
+1508:                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-medium"
+1525:              <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs space-y-4 animate-fade-in">
+1526:                <div className="p-4 bg-slate-50/75 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-805 flex flex-col md:flex-row justify-between items-center gap-4">
+1528:                    <span className="font-bold text-slate-800 dark:text-slate-100 text-xs block">Daftar Instansi Terdaftar ({filteredSKPD.length})</span>
+1539:                      className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-500 min-w-[180px]"
+1544:                      className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+1555:                  <div className="mx-4 p-3 bg-emerald-50/60 dark:bg-slate-850 border border-emerald-250 dark:border-slate-750 rounded-lg flex justify-between items-center animate-fade-in text-xs font-sans">
+1556:                    <div className="font-semibold text-emerald-800 dark:text-emerald-400">
+1585:                        className="bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:text-slate-300 text-slate-700 font-bold text-[10px] px-2 py-1 rounded transition cursor-pointer"
+1596:                      <tr className="bg-slate-50/50 dark:bg-slate-850 text-slate-550 dark:text-slate-400 font-bold border-b border-slate-100 dark:border-slate-800 select-none">
+1623:                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300 font-sans">
+1626:                          <td colSpan={6} className="p-12 text-center text-slate-400 text-xs font-semibold dark:bg-slate-900 border-none">
+1634:                            <tr key={s.id} className={`hover:bg-slate-50/50 dark:hover:bg-slate-850/50 transition-colors ${isChecked ? "bg-emerald-50/10 dark:bg-emerald-950/20" : ""}`}>
+1655:                                <span className="font-semibold text-slate-800 dark:text-slate-100 block text-xs">{s.nama_skpd}</span>
+1658:                              <td className="p-3 text-slate-705 dark:text-slate-300 font-medium text-left">
+1661:                              <td className="p-3 text-slate-500 dark:text-slate-400 font-mono text-left">
+1668:                                    : "bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-750 text-slate-550"
+1679:                                    className="p-1 px-1.5 bg-slate-100 dark:bg-slate-800 text-slate-605 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded transition cursor-pointer"
+1689:                                    className="p-1 px-1.5 bg-blue-50 dark:bg-sky-905/30 hover:bg-blue-105 dark:hover:bg-sky-800 text-blue-600 dark:text-sky-350 rounded transition cursor-pointer"
+1699:                                    className="p-1 px-1.5 bg-rose-50 dark:bg-rose-905/30 text-rose-600 dark:text-rose-350 rounded"
+1716:                  <div className="p-4 border-t border-slate-150 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-semibold text-slate-600 dark:text-slate-400">
+1718:                      Menampilkan <span className="font-extrabold text-slate-805 dark:text-slate-200">{startSkpdIdx + 1}–{Math.min(startSkpdIdx + 10, totalSkpdItems)}</span> dari <span className="font-extrabold text-slate-850 dark:text-slate-200">{totalSkpdItems}</span> data
+1725:                        className="px-2.5 py-1.5 border border-slate-250 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-750 text-slate-750 dark:text-slate-300 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none font-bold text-[10px]"
+1733:                        className="px-2.5 py-1.5 border border-slate-250 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-750 text-slate-750 dark:text-slate-300 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none font-bold text-[10px]"
+1737:                      <span className="px-3 text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
+1738:                        Halaman <span className="text-slate-805 dark:text-slate-100">{currentSkpdPage}</span> dari <span className="text-slate-805 dark:text-slate-100">{totalSkpdPages}</span>
+1744:                        className="px-2.5 py-1.5 border border-slate-250 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-750 text-slate-750 dark:text-slate-300 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none font-bold text-[10px]"
+1752:                        className="px-2.5 py-1.5 border border-slate-250 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-750 text-slate-750 dark:text-slate-300 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none font-bold text-[10px]"
+1766:              <form onSubmit={handleCreateUser} className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+1767:                <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+1773:                    <label className="block text-slate-650 dark:text-slate-400 mb-1 font-semibold">Username Unik</label>
+1780:                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-medium"
+1784:                    <label className="block text-slate-655 dark:text-slate-400 mb-1 font-semibold">Nama Lengkap &amp; NIP</label>
+1791:                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-medium"
+1795:                    <label className="block text-slate-655 dark:text-slate-400 mb-1 font-semibold">Email Kantor</label>
+1802:                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-medium"
+1806:                    <label className="block text-slate-655 dark:text-slate-400 mb-1 font-semibold">Otoritas Peran (Role)</label>
+1811:                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-xs font-semibold"
+1820:                    <label className="block text-slate-655 dark:text-slate-400 mb-1 font-semibold">Instansi SKPD Terkait</label>
+1826:                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:bg-slate-100 dark:disabled:bg-slate-850 font-medium text-xs"
+1849:              <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs space-y-4 animate-fade-in">
+1850:                <div className="p-4 bg-slate-50/75 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-805 flex flex-col md:flex-row justify-between items-center gap-4">
+1852:                    <span className="font-bold text-slate-800 dark:text-slate-100 text-xs block">Daftar Aparatur Keuangan Berwenang ({filteredUsers.length})</span>
+1863:                      className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-500 min-w-[180px]"
+1868:                      className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-medium"
+1879:                  <div className="mx-4 p-3 bg-emerald-50/60 dark:bg-slate-850 border border-emerald-250 dark:border-slate-755 rounded-lg flex justify-between items-center animate-fade-in text-xs font-sans">
+1880:                    <div className="font-semibold text-emerald-800 dark:text-emerald-400">
+1914:                        className="bg-slate-200 dark:bg-slate-750 hover:bg-slate-300 dark:text-slate-300 text-slate-700 font-bold text-[10px] px-2 py-1 rounded transition"
+1925:                      <tr className="bg-slate-50/50 dark:bg-slate-850 text-slate-550 dark:text-slate-400 font-bold border-b border-slate-100 dark:border-slate-800 select-none">
+1953:                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300 font-sans">
+1956:                          <td colSpan={7} className="p-12 text-center text-slate-400 text-xs font-semibold dark:bg-slate-900 border-none">
+1965:                          let roleBadge = "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300";
+1966:                          if (u.role_id === UserRole.ADMIN) roleBadge = "bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/20 dark:text-red-400 dark:border-red-900";
+1967:                          if (u.role_id === UserRole.BUD) roleBadge = "bg-purple-50 text-purple-700 border border-purple-200 dark:bg-purple-950/20 dark:text-purple-400 dark:border-purple-900";
+1968:                          if (u.role_id === UserRole.PPK) roleBadge = "bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/20 dark:text-amber-400 dark:border-amber-900";
+1969:                          if (u.role_id === UserRole.BENDAHARA) roleBadge = "bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/20 dark:text-blue-400 dark:border-blue-900";
+1972:                            <tr key={u.id} className={`hover:bg-slate-50/50 dark:hover:bg-slate-850/50 transition-colors ${isChecked ? "bg-emerald-50/10 dark:bg-emerald-950/20" : ""}`}>
+1993:                                <span className="font-semibold text-slate-850 dark:text-slate-100 block text-xs">{u.nama_lengkap}</span>
+1996:                              <td className="p-3 text-slate-550 dark:text-slate-400 font-mono text-left">
+2004:                              <td className="p-3 text-slate-550 dark:text-slate-400 font-medium text-left">
+2027:                                    className="p-1 px-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-605 dark:text-slate-300 rounded transition cursor-pointer"
+2037:                                    className="p-1 px-1.5 bg-blue-50 dark:bg-sky-905/30 hover:bg-blue-105 dark:hover:bg-sky-800 text-blue-600 dark:text-sky-350 rounded transition cursor-pointer"
+2047:                                    className="p-1 px-1.5 bg-rose-50 dark:bg-rose-905/30 hover:bg-rose-100 dark:hover:bg-rose-800 text-rose-600 dark:text-rose-350 rounded transition cursor-pointer"
+2064:                  <div className="p-4 border-t border-slate-150 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-semibold text-slate-600 dark:text-slate-400">
+2066:                      Menampilkan <span className="font-extrabold text-slate-805 dark:text-slate-200">{startUserIdx + 1}–{Math.min(startUserIdx + 10, totalUserItems)}</span> dari <span className="font-extrabold text-slate-850 dark:text-slate-200">{totalUserItems}</span> data
+2073:                        className="px-2.5 py-1.5 border border-slate-250 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-750 text-slate-750 dark:text-slate-300 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none font-bold text-[10px]"
+2081:                        className="px-2.5 py-1.5 border border-slate-250 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-750 text-slate-750 dark:text-slate-300 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none font-bold text-[10px]"
+2085:                      <span className="px-3 text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
+2086:                        Halaman <span className="text-slate-805 dark:text-slate-100">{currentUserPage}</span> dari <span className="text-slate-805 dark:text-slate-100">{totalUserPages}</span>
+2092:                        className="px-2.5 py-1.5 border border-slate-250 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-750 text-slate-750 dark:text-slate-300 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none font-bold text-[10px]"
+2100:                        className="px-2.5 py-1.5 border border-slate-250 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-750 text-slate-750 dark:text-slate-300 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none font-bold text-[10px]"
+2114:              <form onSubmit={handleCreatePejabat} className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+2115:                <h3 className="text-sm font-bold text-slate-805 dark:text-slate-100 flex items-center gap-1.5">
+2121:                    <label className="block text-slate-650 dark:text-slate-400 mb-1 font-semibold">Nama Pejabat (lengkap titel)</label>
+2128:                      className="w-full bg-slate-50 dark:bg-slate-801 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-medium"
+2132:                    <label className="block text-slate-655 dark:text-slate-400 mb-1 font-semibold">NIP Pejabat Sipil (PNS)</label>
+2139:                      className="w-full bg-slate-50 dark:bg-slate-801 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono font-medium"
+2143:                    <label className="block text-slate-655 dark:text-slate-400 mb-1 font-semibold">Jabatan Administratif</label>
+2150:                      className="w-full bg-slate-50 dark:bg-slate-801 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-medium"
+2154:                    <label className="block text-slate-655 dark:text-slate-400 mb-1 font-semibold">Penugasan SKPD</label>
+2159:                      className="w-full bg-slate-50 dark:bg-slate-801 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-805 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-xs font-semibold"
+2182:              <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs space-y-4 animate-fade-in">
+2183:                <div className="p-4 bg-slate-50/75 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-805 flex flex-col md:flex-row justify-between items-center gap-4">
+2185:                    <span className="font-bold text-slate-800 dark:text-slate-100 text-xs block">Daftar Pengguna / Penandatangan Berwenang ({filteredPejabats.length})</span>
+2196:                      className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-500 min-w-[180px]"
+2201:                      className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-medium"
+2212:                  <div className="mx-4 p-3 bg-emerald-50/60 dark:bg-slate-850 border border-emerald-250 dark:border-slate-755 rounded-lg flex justify-between items-center animate-fade-in text-xs font-sans">
+2213:                    <div className="font-semibold text-emerald-800 dark:text-emerald-400">
+2247:                        className="bg-slate-200 dark:bg-slate-750 hover:bg-slate-300 dark:text-slate-300 text-slate-700 font-bold text-[10px] px-2 py-1 rounded transition"
+2258:                      <tr className="bg-slate-50/50 dark:bg-slate-850 text-slate-550 dark:text-slate-400 font-bold border-b border-slate-100 dark:border-slate-800 select-none">
+2285:                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300 font-sans">
+2288:                          <td colSpan={6} className="p-12 text-center text-slate-400 text-xs font-semibold dark:bg-slate-900 border-none">
+2297:                            <tr key={p.id} className={`hover:bg-slate-50/50 dark:hover:bg-slate-850/50 transition-colors ${isChecked ? "bg-emerald-50/10 dark:bg-emerald-950/20" : ""}`}>
+2318:                                <span className="font-semibold text-slate-850 dark:text-slate-100 block text-xs">{p.nama}</span>
+2321:                              <td className="p-3 text-slate-705 dark:text-slate-300 font-medium text-left">
+2324:                              <td className="p-3 text-slate-500 dark:text-slate-400 text-left">
+2335:                                      : "bg-slate-100 dark:bg-slate-800 border border-slate-205 dark:border-slate-700 text-slate-550 hover:bg-slate-200"
+2347:                                    className="p-1 px-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-205 dark:hover:bg-slate-700 text-slate-605 dark:text-slate-300 rounded transition cursor-pointer"
+2357:                                    className="p-1 px-1.5 bg-blue-50 dark:bg-sky-905/30 hover:bg-blue-105 dark:hover:bg-sky-800 text-blue-600 dark:text-sky-350 rounded transition cursor-pointer"
+2367:                                    className="p-1 px-1.5 bg-rose-50 dark:bg-rose-905/30 hover:bg-rose-100 dark:hover:bg-rose-800 text-rose-650 dark:text-rose-350 rounded transition cursor-pointer"
+2384:                  <div className="p-4 border-t border-slate-150 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-semibold text-slate-600 dark:text-slate-400 font-sans">
+2386:                      Menampilkan <span className="font-extrabold text-slate-805 dark:text-slate-200">{startPejabatIdx + 1}–{Math.min(startPejabatIdx + 10, totalPejabatItems)}</span> dari <span className="font-extrabold text-slate-850 dark:text-slate-200">{totalPejabatItems}</span> data
+2393:                        className="px-2.5 py-1.5 border border-slate-250 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-750 text-slate-750 dark:text-slate-300 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none font-bold text-[10px]"
+2401:                        className="px-2.5 py-1.5 border border-slate-250 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-750 text-slate-750 dark:text-slate-300 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none font-bold text-[10px]"
+2405:                      <span className="px-3 text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
+2406:                        Halaman <span className="text-slate-850 dark:text-slate-100">{currentPejabatPage}</span> dari <span className="text-slate-850 dark:text-slate-100">{totalPejabatPages}</span>
+2412:                        className="px-2.5 py-1.5 border border-slate-250 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-750 text-slate-750 dark:text-slate-300 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none font-bold text-[10px]"
+2420:                        className="px-2.5 py-1.5 border border-slate-250 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-750 text-slate-750 dark:text-slate-300 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none font-bold text-[10px]"
+2488:              <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs space-y-4">
+2489:                <div className="p-4 bg-slate-50/75 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-850 flex flex-col md:flex-row justify-between items-center gap-4">
+2491:                    <span className="font-bold text-slate-800 dark:text-slate-100 text-xs block">Daftar Kategori SPM ({filteredKategori.length})</span>
+2502:                      className="bg-white dark:bg-slate-805 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-800 dark:text-slate-150 focus:outline-none focus:ring-1 focus:ring-emerald-500 min-w-[180px]"
+2507:                      className="bg-white dark:bg-slate-805 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+2518:                  <div className="mx-4 p-3 bg-emerald-50/60 dark:bg-slate-850 border border-emerald-200 dark:border-slate-750 rounded-lg flex justify-between items-center animate-fade-in text-xs font-sans">
+2519:                    <div className="font-semibold text-emerald-800 dark:text-emerald-400">
+2553:                        className="bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:text-slate-300 text-slate-705 font-bold text-[10px] px-2 py-1 rounded transition cursor-pointer"
+2564:                      <tr className="bg-slate-50/50 dark:bg-slate-850 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-100 dark:border-slate-800 select-none">
+2591:                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+2594:                          <td colSpan={6} className="p-12 text-center text-slate-400 dark:text-slate-500 text-xs font-semibold dark:bg-slate-900 border-none">
+2602:                            <tr key={k.id} className={`hover:bg-slate-50/50 dark:hover:bg-slate-850/50 transition ${isChecked ? "bg-emerald-50/10 dark:bg-emerald-950/20" : ""}`}>
+2622:                              <td className="p-3 font-mono font-bold text-slate-700 dark:text-slate-300 uppercase">{k.kode_kategori}</td>
+2623:                              <td className="p-3 font-semibold text-slate-800 dark:text-slate-100">{k.nama_kategori}</td>
+2624:                              <td className="p-3 text-slate-500 dark:text-slate-400 max-w-sm truncate">{k.deskripsi}</td>
+2627:                                  k.status === "Aktif" ? "bg-emerald-55 border border-emerald-250 text-emerald-700" : "bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500"
+2637:                                    className="p-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg transition cursor-pointer"
+2645:                                    className="p-1.5 bg-sky-50 dark:bg-sky-950/30 hover:bg-sky-100 dark:hover:bg-sky-800 text-sky-700 dark:text-sky-300 rounded-lg transition cursor-pointer"
+2653:                                    className="p-1.5 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-800 text-rose-700 dark:text-rose-350 rounded-lg transition cursor-pointer"
+2670:                  <div className="p-4 border-t border-slate-150 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-medium text-slate-600 dark:text-slate-400">
+2672:                      Menampilkan <span className="font-extrabold text-slate-805 dark:text-slate-200">{startKategoriIdx + 1}</span> - <span className="font-extrabold text-slate-805 dark:text-slate-200">{Math.min(startKategoriIdx + 10, totalKategoriItems)}</span> dari <span className="font-extrabold text-slate-805 dark:text-slate-200">{totalKategoriItems}</span> data
+2679:                        className="p-2 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+2687:                        className="p-2 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+2691:                      <span className="px-4 text-slate-500 dark:text-slate-400 font-semibold">
+2692:                        Halaman <span className="text-slate-800 dark:text-slate-200">{currentKategoriPage}</span> dari <span className="text-slate-800 dark:text-slate-200">{totalKategoriPages}</span>
+2698:                        className="p-2 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+2706:                        className="p-2 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+2721:              <form onSubmit={handleCreateSumberDana} className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+2722:                <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+2728:                    <label className="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Kode Sumber*</label>
+2735:                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono uppercase font-medium"
+2739:                    <label className="block text-slate-600 dark:text-slate-400 mb-1 font-medium font-sans">Nama Sumber Pembiayaan*</label>
+2746:                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-medium"
+2750:                    <label className="block text-slate-600 dark:text-slate-400 mb-1 font-medium font-sans">Keterangan / Deskripsi</label>
+2757:                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-medium"
+2774:              <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs space-y-4">
+2775:                <div className="p-4 bg-slate-50/75 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-850 flex flex-col md:flex-row justify-between items-center gap-4">
+2777:                    <span className="font-bold text-slate-800 dark:text-slate-100 text-xs block">Daftar Sumber Pembiayaan Terdaftar ({filteredSumber.length})</span>
+2788:                      className="bg-white dark:bg-slate-805 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-800 dark:text-slate-150 focus:outline-none focus:ring-1 focus:ring-emerald-500 min-w-[180px]"
+2793:                      className="bg-white dark:bg-slate-805 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+2804:                  <div className="mx-4 p-3 bg-emerald-50/60 dark:bg-slate-850 border border-emerald-200 dark:border-slate-750 rounded-lg flex justify-between items-center animate-fade-in text-xs font-sans">
+2805:                    <div className="font-semibold text-emerald-800 dark:text-emerald-400">
+2839:                        className="bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:text-slate-300 text-slate-705 font-bold text-[10px] px-2 py-1 rounded transition cursor-pointer"
+2850:                      <tr className="bg-slate-50/50 dark:bg-slate-850 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-100 dark:border-slate-800 select-none">
+2877:                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+2880:                          <td colSpan={6} className="p-12 text-center text-slate-400 dark:text-slate-500 text-xs font-semibold dark:bg-slate-900 border-none">
+2888:                            <tr key={s.id} className={`hover:bg-slate-50/50 dark:hover:bg-slate-850/50 transition ${isChecked ? "bg-emerald-50/10 dark:bg-emerald-950/20" : ""}`}>
+2908:                              <td className="p-3 font-mono font-bold text-slate-700 dark:text-slate-300 uppercase">{s.kode_sumber}</td>
+2909:                              <td className="p-3 font-semibold text-slate-800 dark:text-slate-100">{s.nama_sumber}</td>
+2910:                              <td className="p-3 text-slate-500 dark:text-slate-400 max-w-sm truncate">{s.deskripsi}</td>
+2913:                                  s.status === "Aktif" ? "bg-emerald-55 border border-emerald-250 text-emerald-700" : "bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500"
+2923:                                    className="p-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg transition cursor-pointer"
+2931:                                    className="p-1.5 bg-sky-50 dark:bg-sky-950/30 hover:bg-sky-100 dark:hover:bg-sky-800 text-sky-700 dark:text-sky-300 rounded-lg transition cursor-pointer"
+2939:                                    className="p-1.5 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-800 text-rose-700 dark:text-rose-350 rounded-lg transition cursor-pointer"
+2956:                  <div className="p-4 border-t border-slate-150 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-medium text-slate-600 dark:text-slate-400">
+2958:                      Menampilkan <span className="font-extrabold text-slate-805 dark:text-slate-200">{startSumberIdx + 1}</span> - <span className="font-extrabold text-slate-805 dark:text-slate-200">{Math.min(startSumberIdx + 10, totalSumberItems)}</span> dari <span className="font-extrabold text-slate-805 dark:text-slate-200">{totalSumberItems}</span> data
+2965:                        className="p-2 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+2973:                        className="p-2 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+2977:                      <span className="px-4 text-slate-500 dark:text-slate-400 font-semibold">
+2978:                        Halaman <span className="text-slate-800 dark:text-slate-200">{currentSumberPage}</span> dari <span className="text-slate-800 dark:text-slate-200">{totalSumberPages}</span>
+2984:                        className="p-2 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+2992:                        className="p-2 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+3006:              <form onSubmit={handleCreateJenisDokumen} className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+3007:                <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+3013:                    <label className="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Kode Dokumen / Aturan*</label>
+3020:                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono uppercase font-medium"
+3024:                    <label className="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Nama Dokumen Persyaratan*</label>
+3031:                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-medium"
+3035:                    <label className="block text-slate-600 dark:text-slate-400 mb-1 font-medium">Sifat Persyaratan</label>
+3047:                          <span className="flex items-center gap-1 text-[10px] bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 px-2 py-0.5 rounded font-medium">
+3056:                  <label className="block text-slate-600 dark:text-slate-400 mb-1 font-medium font-sans">Keterangan Aturan Atas Dokumen Persyaratan</label>
+3063:                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-medium"
+3079:              <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs space-y-4">
+3080:                <div className="p-4 bg-slate-50/75 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
+3082:                    <span className="font-bold text-slate-800 dark:text-slate-100 text-xs block">Standar Checklist Kelengkapan Dokumen ({filteredDokumen.length})</span>
+3083:                    <span className="text-[10px] text-slate-400 dark:text-slate-500 font-medium block mt-0.5">Aturan checklist kelengkapan dokumen pendukung wajib untuk terbit draf SPM.</span>
+3093:                      className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-800 dark:text-slate-150 focus:outline-none focus:ring-1 focus:ring-emerald-500 min-w-[180px]"
+3098:                      className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+3109:                  <div className="mx-4 p-3 bg-emerald-50/60 dark:bg-slate-850 border border-emerald-200 dark:border-slate-750 rounded-lg flex justify-between items-center animate-fade-in text-xs font-sans">
+3110:                    <div className="font-semibold text-emerald-800 dark:text-emerald-400">
+3144:                        className="bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:text-slate-300 text-slate-705 font-bold text-[10px] px-2 py-1 rounded transition cursor-pointer"
+3155:                      <tr className="bg-slate-50/50 dark:bg-slate-850 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-100 dark:border-slate-800 select-none">
+3183:                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+3186:                          <td colSpan={7} className="p-12 text-center text-slate-400 dark:text-slate-500 text-xs font-semibold dark:bg-slate-900 border-none">
+3194:                            <tr key={d.id} className={`hover:bg-slate-50/50 dark:hover:bg-slate-850/50 transition-colors ${isChecked ? "bg-emerald-55/10 dark:bg-emerald-950/20" : ""}`}>
+3214:                              <td className="p-3 font-mono font-bold text-slate-705 dark:text-slate-300 uppercase">{d.kode_dokumen}</td>
+3215:                              <td className="p-3 font-semibold text-slate-800 dark:text-slate-100">{d.nama_dokumen}</td>
+3216:                              <td className="p-3 text-slate-500 dark:text-slate-400 max-w-xs truncate">{d.deskripsi}</td>
+3223:                                  <span className="inline-flex px-2 py-0.5 rounded text-[9px] font-medium bg-slate-50 border border-slate-200 text-slate-500 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-400">
+3230:                                  d.status === "Aktif" ? "bg-emerald-55 border border-emerald-250 text-emerald-700" : "bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500"
+3240:                                    className="p-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg transition cursor-pointer"
+3248:                                    className="p-1.5 bg-sky-50 dark:bg-sky-950/30 hover:bg-sky-100 dark:hover:bg-sky-800 text-sky-700 dark:text-sky-300 rounded-lg transition cursor-pointer"
+3256:                                    className="p-1.5 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-800 text-rose-700 dark:text-rose-350 rounded-lg transition cursor-pointer"
+3273:                  <div className="p-4 border-t border-slate-150 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-medium text-slate-600 dark:text-slate-400">
+3275:                      Menampilkan <span className="font-extrabold text-slate-805 dark:text-slate-200">{startDokumenIdx + 1}</span> - <span className="font-extrabold text-slate-805 dark:text-slate-200">{Math.min(startDokumenIdx + 10, totalDokumenItems)}</span> dari <span className="font-extrabold text-slate-850 dark:text-slate-200">{totalDokumenItems}</span> data
+3282:                        className="p-2 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+3290:                        className="p-2 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+3294:                      <span className="px-4 text-slate-500 dark:text-slate-400 font-semibold">
+3295:                        Halaman <span className="text-slate-800 dark:text-slate-200">{currentDokumenPage}</span> dari <span className="text-slate-800 dark:text-slate-200">{totalDokumenPages}</span>
+3301:                        className="p-2 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+3309:                        className="p-2 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+3484:              <form onSubmit={handleCreateBank} className="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+3485:                <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+3491:                    <label className="block text-slate-650 dark:text-slate-400 mb-1 font-medium">Nama Bank</label>
+3497:                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-medium"
+3501:                    <label className="block text-slate-650 dark:text-slate-400 mb-1 font-medium">Kode Bank / Kliring</label>
+3507:                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono font-medium"
+3511:                    <label className="block text-slate-655 dark:text-slate-400 mb-1 font-medium">Jenis Bank</label>
+3515:                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 focus:outline-none font-medium text-xs"
+3524:                    <label className="block text-slate-655 dark:text-slate-400 mb-1 font-medium">Keterangan Tambahan/Catatan</label>
+3530:                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-medium"
+3546:              <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs space-y-4">
+3547:                <div className="p-4 bg-slate-50/75 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
+3549:                    <span className="font-bold text-slate-800 dark:text-slate-100 text-xs block">Daftar Bank Pengganti / Bank Pencairan Terdaftar ({(bankPencairans || []).length})</span>
+3560:                      className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-800 dark:text-slate-150 focus:outline-none focus:ring-1 focus:ring-emerald-500 min-w-[180px]"
+3565:                      className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+3576:                  <div className="mx-4 p-3 bg-emerald-50/60 dark:bg-slate-850 border border-emerald-200 dark:border-slate-750 rounded-lg flex justify-between items-center animate-fade-in text-xs font-sans">
+3577:                    <div className="font-semibold text-emerald-800 dark:text-emerald-400">
+3611:                        className="bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:text-slate-300 text-slate-700 font-bold text-[10px] px-2 py-1 rounded transition cursor-pointer"
+3622:                      <tr className="bg-slate-50/50 dark:bg-slate-850 text-slate-550 dark:text-slate-400 font-bold border-b border-slate-100 dark:border-slate-800 select-none">
+3650:                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300 font-sans">
+3653:                          <td colSpan={7} className="p-12 text-center text-slate-400 text-xs font-semibold dark:bg-slate-900 border-none">
+3661:                            <tr key={b.id} className={`hover:bg-slate-50/50 dark:hover:bg-slate-850/50 transition-colors ${isChecked ? "bg-emerald-50/10 dark:bg-emerald-950/20" : ""}`}>
+3681:                              <td className="p-3 font-mono font-bold text-slate-700 dark:text-slate-300 uppercase">{b.kode_bank}</td>
+3682:                              <td className="p-3 font-semibold text-slate-855 dark:text-slate-105">{b.nama_bank}</td>
+3683:                              <td className="p-3 text-slate-600 dark:text-slate-400">
+3684:                                <span className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded font-bold text-[10px]">{b.jenis_bank}</span>
+3686:                              <td className="p-3 text-slate-500 dark:text-slate-400 max-w-xs truncate">{b.keterangan || "-"}</td>
+3692:                                    b.status === "Aktif" ? "bg-emerald-55 border border-emerald-250 text-emerald-700 hover:bg-emerald-100" : "bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-550 hover:bg-slate-200"
+3703:                                    className="p-1 px-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-650 dark:text-slate-300 rounded transition cursor-pointer"
+3711:                                    className="p-1 px-1.5 bg-blue-50 dark:bg-sky-905/30 hover:bg-blue-100 dark:hover:bg-sky-800 text-blue-600 dark:text-sky-350 rounded transition cursor-pointer"
+3719:                                    className="p-1 px-1.5 bg-rose-50 dark:bg-rose-905/30 hover:bg-rose-100 dark:hover:bg-rose-800 text-rose-600 dark:text-rose-350 rounded transition cursor-pointer"
+3736:                  <div className="p-4 border-t border-slate-150 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-medium text-slate-600 dark:text-slate-400">
+3738:                      Menampilkan <span className="font-extrabold text-slate-805 dark:text-slate-200">{startBankIdx + 1}</span> - <span className="font-extrabold text-slate-805 dark:text-slate-200">{Math.min(startBankIdx + 10, totalBankItems)}</span> dari <span className="font-extrabold text-slate-850 dark:text-slate-200">{totalBankItems}</span> data
+3745:                        className="p-2 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+3753:                        className="p-2 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+3757:                      <span className="px-4 text-slate-500 dark:text-slate-400 font-semibold">
+3758:                        Halaman <span className="text-slate-800 dark:text-slate-200">{currentBankPage}</span> dari <span className="text-slate-800 dark:text-slate-200">{totalBankPages}</span>
+3764:                        className="p-2 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+3772:                        className="p-2 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+5122:          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 w-full max-w-md shadow-2xl overflow-hidden text-left">
+5123:            <div className="p-4 bg-slate-50 dark:bg-slate-850 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center text-left">
+5124:              <span className="font-bold text-slate-800 dark:text-slate-100 text-sm">Pratinjau Bank Pencairan</span>
+5128:                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-350 font-bold text-lg cursor-pointer"
+5133:            <div className="p-5 space-y-4 font-sans text-slate-705 dark:text-slate-300">
+5134:              <div className="flex items-center gap-2.5 bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-lg p-3 text-left">
+5137:                  <span className="font-extrabold text-slate-900 dark:text-slate-100 block text-sm">{previewBank.nama_bank}</span>
+5138:                  <span className="text-[10px] text-slate-450 dark:text-slate-400 font-mono">Kode Transfer/Kliring: {previewBank.kode_bank}</span>
+5142:                <div className="grid grid-cols-3 py-1.5 border-b border-slate-100 dark:border-slate-800">
+5144:                  <span className="col-span-2 text-slate-800 dark:text-slate-200 font-bold">{previewBank.jenis_bank}</span>
+5146:                <div className="grid grid-cols-3 py-1.5 border-b border-slate-100 dark:border-slate-800">
+5148:                  <span className="col-span-2 text-slate-800 dark:text-slate-200 font-medium leading-relaxed">{previewBank.keterangan || "-"}</span>
+5150:                <div className="grid grid-cols-3 py-1.5 border-b border-slate-100 dark:border-slate-800">
+5152:                  <span className="col-span-2 text-slate-800 dark:text-slate-200 font-mono">{previewBank.createdAt || "03/06/2026"}</span>
+5154:                <div className="grid grid-cols-3 py-1.5 border-b border-slate-100 dark:border-slate-800">
+5158:                      previewBank.status === "Aktif" ? "bg-emerald-55 border border-emerald-250 text-emerald-700" : "bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500"
+5165:              <div className="flex justify-end pt-3 border-t border-slate-100 dark:border-slate-800">
+5169:                  className="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 px-4 py-1.5 rounded-lg font-bold cursor-pointer font-sans text-xs"
+5182:          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 w-full max-w-md shadow-2xl overflow-hidden text-left">
+5183:            <div className="p-4 bg-slate-50 dark:bg-slate-850 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center text-left">
+5184:              <span className="font-bold text-slate-800 dark:text-slate-100 text-sm">Ubah Berkas Bank Pencairan</span>
+5188:                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-350 font-bold text-lg cursor-pointer"
+5193:            <div className="p-5 space-y-4 text-slate-700 dark:text-slate-300 font-sans text-left">
+5195:                <label className="block text-slate-600 dark:text-slate-400 mb-1 font-semibold">Nama Bank</label>
+5200:                  className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-150 font-medium focus:outline-none"
+5204:                <label className="block text-slate-600 dark:text-slate-400 mb-1 font-semibold">Kode Bank / Kliring</label>
+5209:                  className="w-full bg-slate-50 dark:bg-slate-850 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-150 font-mono font-bold focus:outline-none"
+5213:                <label className="block text-slate-600 dark:text-slate-400 mb-1 font-semibold">Jenis Klasifikasi Bank</label>
+5217:                  className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-150 focus:outline-none font-sans text-xs"
+5226:                <label className="block text-slate-600 dark:text-slate-400 mb-1 font-semibold">Catatan Keterangan</label>
+5231:                  className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-150 font-medium focus:outline-none"
+5235:                <label className="block text-slate-600 dark:text-slate-400 mb-1 font-semibold">Status Keberlangsungan</label>
+5239:                  className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-150 focus:outline-none font-bold font-sans text-xs"
+5245:              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+5249:                  className="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 px-4 py-2 rounded-lg font-bold cursor-pointer"
+5269:          <div className="bg-white dark:bg-slate-900 rounded-xl border border-rose-250 dark:border-rose-900 w-full max-w-md shadow-2xl overflow-hidden text-left">
+5270:            <div className="p-4 bg-rose-50 dark:bg-rose-950/30 border-b border-rose-100 dark:border-rose-900 flex items-center gap-2 text-rose-800 dark:text-rose-450 font-extrabold text-sm text-left">
+5274:            <div className="p-5 space-y-4 font-sans text-slate-700 dark:text-slate-300 text-left">
+5276:                Apakah Anda benar-benar ingin melikuidasi / menghapus dari master data Bank Pencairan <span className="font-extrabold text-rose-700 dark:text-rose-400">
+5280:              <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/60 rounded-lg p-3 text-[11px] text-amber-800 dark:text-amber-400 space-y-1 text-left">
+5285:                <label className="block text-slate-650 dark:text-slate-350 font-bold">Harap ketik kata kunci <span className="text-rose-700 dark:text-rose-400 font-mono font-black">HAPUS</span> untuk melanjutkan:</label>
+5291:                  className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-150 font-mono font-bold"
+5294:              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+5298:                  className="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 px-4 py-2 rounded-lg font-bold cursor-pointer"
+5319:          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 w-full max-w-lg shadow-2xl overflow-hidden text-left font-sans">
+5320:            <div className="p-4 bg-slate-50 dark:bg-slate-850 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center text-left">
+5321:              <span className="font-bold text-slate-800 dark:text-slate-100 text-sm">Pratinjau Multi-Pilih Bank Pencairan ({previewBulkBanks.length})</span>
+5325:                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 font-bold text-lg cursor-pointer"
+5332:                <div key={b.id} className="p-3 bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-xl flex justify-between items-center text-left">
+5334:                    <span className="font-bold text-slate-800 dark:text-slate-100 block">{b.nama_bank}</span>
+5335:                    <span className="text-[10px] text-slate-450 dark:text-slate-400 font-mono">Kode Bank: {b.kode_bank} | Klasifikasi: {b.jenis_bank}</span>
+5337:                  <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-bold ${b.status === "Aktif" ? "bg-emerald-55 text-emerald-700" : "bg-slate-100 dark:bg-slate-800 text-slate-400"}`}>
+5343:            <div className="p-4 bg-slate-50 dark:bg-slate-850 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+5359:          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 w-full max-w-lg shadow-2xl overflow-hidden text-left font-sans">
+5360:            <div className="p-4 bg-slate-50 dark:bg-slate-850 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center text-left">
+5361:              <span className="font-bold text-slate-800 dark:text-slate-100 text-sm">Pratinjau Multi-Pilih Akun Pengguna ({previewBulkUsers.length})</span>
+5365:                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 font-bold text-lg cursor-pointer"
+5372:                <div key={u.id} className="p-3 bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-xl flex justify-between items-center text-left">
+5374:                    <span className="font-bold text-slate-805 dark:text-slate-100 block">{u.fullname}</span>
+5375:                    <span className="text-[10px] text-slate-450 dark:text-slate-400 font-mono">Email: {u.email} | NIP: {u.nip || "-"} | Hak: {u.role}</span>
+5377:                  <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-bold ${u.is_active ? "bg-emerald-55 text-emerald-700" : "bg-slate-100 dark:bg-slate-800 text-slate-400"}`}>
+5383:            <div className="p-4 bg-slate-50 dark:bg-slate-850 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+5399:          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 w-full max-w-lg shadow-2xl overflow-hidden text-left font-sans">
+5400:            <div className="p-4 bg-slate-50 dark:bg-slate-850 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center text-left">
+5401:              <span className="font-bold text-slate-805 dark:text-slate-100 text-sm">Pratinjau Multi-Pilih Pejabat Berwenang ({previewBulkPejabats.length})</span>
+5405:                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 font-bold text-lg cursor-pointer"
+5414:                  <div key={p.id} className="p-3 bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-xl flex justify-between items-center text-left">
+5416:                      <span className="font-bold text-slate-805 dark:text-slate-100 block">{p.nama}</span>
+5417:                      <span className="text-[10px] text-slate-450 dark:text-slate-400 font-mono">NIP: {p.nip} | Wewenang: {p.jabatan} | Instansi: {pSKPD?.nama_skpd || "Setda / Universal"}</span>
+5419:                    <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-bold ${p.is_aktif ? "bg-emerald-55 text-emerald-700" : "bg-slate-100 dark:bg-slate-800 text-slate-400"}`}>
+5426:            <div className="p-4 bg-slate-50 dark:bg-slate-850 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+5442:          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 w-full max-w-lg shadow-2xl overflow-hidden text-left">
+5443:            <div className="p-4 bg-slate-50 dark:bg-slate-850 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center text-left">
+5444:              <span className="font-bold text-slate-800 dark:text-slate-100 text-sm">Pratinjau Multi-Pilih Kategori SPM ({previewBulkKategoris.length})</span>
+5448:                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 font-bold text-lg cursor-pointer"
+5455:                <div key={k.id} className="p-3 bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-xl flex justify-between items-center text-left">
+5457:                    <span className="font-bold text-slate-800 dark:text-slate-100 block">{k.nama_kategori}</span>
+5458:                    <span className="text-[10px] text-slate-450 dark:text-slate-400 font-mono">Kode Kategori: {k.kode_kategori} | Deskripsi: {k.deskripsi || "-"}</span>
+5460:                  <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-bold ${k.status === "Aktif" ? "bg-emerald-55 text-emerald-700" : "bg-slate-100 dark:bg-slate-800 text-slate-400"}`}>
+5466:            <div className="p-4 bg-slate-50 dark:bg-slate-850 border-t border-slate-100 dark:border-slate-800 flex justify-end font-sans">
+5482:          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 w-full max-w-lg shadow-2xl overflow-hidden text-left font-sans">
+5483:            <div className="p-4 bg-slate-50 dark:bg-slate-850 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center text-left">
+5484:              <span className="font-bold text-slate-800 dark:text-slate-100 text-sm">Pratinjau Multi-Pilih Sumber Pembiayaan ({previewBulkSumbers.length})</span>
+5488:                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 font-bold text-lg cursor-pointer"
+5495:                <div key={s.id} className="p-3 bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-xl flex justify-between items-center text-left">
+5497:                    <span className="font-bold text-slate-800 dark:text-slate-100 block">{s.nama_sumber}</span>
+5498:                    <span className="text-[10px] text-slate-450 dark:text-slate-400 font-mono font-sans">Kode Sumber: {s.kode_sumber} | Deskripsi: {s.deskripsi || "-"}</span>
+5500:                  <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-bold ${s.status === "Aktif" ? "bg-emerald-55 text-emerald-700" : "bg-slate-100 dark:bg-slate-800 text-slate-400"}`}>
+5506:            <div className="p-4 bg-slate-50 dark:bg-slate-850 border-t border-slate-100 dark:border-slate-800 flex justify-end font-sans">
+5522:          <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 w-full max-w-lg shadow-2xl overflow-hidden text-left font-sans">
+5523:            <div className="p-4 bg-slate-50 dark:bg-slate-850 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center text-left font-sans">
+5524:              <span className="font-bold text-slate-800 dark:text-slate-100 text-sm">Pratinjau Multi-Pilih Dokumen Persyaratan ({previewBulkDokumens.length})</span>
+5528:                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 font-bold text-lg cursor-pointer animate-pulse"
+5535:                <div key={d.id} className="p-3 bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-xl flex justify-between items-center text-left">
+5537:                    <span className="font-bold text-slate-800 dark:text-slate-100 block">{d.nama_dokumen}</span>
+5538:                    <span className="text-[10px] text-slate-450 dark:text-slate-400 font-mono block">Kode Dokumen: {d.kode_dokumen} | Keterangan: {d.deskripsi}</span>
+5541:                        <span className="px-1.5 py-0.5 bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-400 rounded text-[9px] font-black">Wajib</span>
+5543:                        <span className="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-500 rounded text-[9px] font-medium">Opsional</span>
+5547:                  <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-bold ${d.status === "Aktif" ? "bg-emerald-55 text-emerald-700" : "bg-slate-100 dark:bg-slate-800 text-slate-400"}`}>
+5553:            <div className="p-4 bg-slate-50 dark:bg-slate-850 border-t border-slate-100 dark:border-slate-800 flex justify-end font-sans">

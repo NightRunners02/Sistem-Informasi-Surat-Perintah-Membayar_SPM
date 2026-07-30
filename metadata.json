@@ -1,0 +1,8 @@
+{
+  "name": "Sistem Informasi Surat Perintah Membayar (SPM)",
+  "description": "Sistem Informasi pengajuan, verifikasi, validasi, dan pencairan Surat Perintah Membayar (SPM) secara digital sampai penerbitan SP2D Pemerintah Daerah.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
