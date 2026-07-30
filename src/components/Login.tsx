@@ -114,7 +114,7 @@ export function Login({ onLogin, systemName, theme, settings }: LoginProps) {
 
       {/* Left Panel - Hero/Info (Visible in non-minimal mode when split) */}
       {!isMinimal && (
-        <div className={`w-full md:w-1/2 lg:w-3/5 p-8 md:p-12 lg:p-20 flex flex-col justify-between relative overflow-hidden text-white z-10 
+        <div className={`hidden md:flex w-full md:w-1/2 lg:w-3/5 p-8 md:p-12 lg:p-20 flex-col justify-between relative overflow-hidden text-white z-10 
           ${isSplitPanel ? "" : "md:bg-transparent"}
         `}
         style={isSplitPanel ? bgStyle : {}}
@@ -175,12 +175,26 @@ export function Login({ onLogin, systemName, theme, settings }: LoginProps) {
       )}
 
       {/* Right Panel - Login Form (Or Centered) */}
-      <div className={`w-full ${isMinimal ? "md:w-full" : "md:w-1/2 lg:w-2/5"} min-h-full flex flex-col justify-center items-center p-6 sm:p-12 md:p-16 relative z-10
+      <div className={`w-full ${isMinimal ? "md:w-full" : "md:w-1/2 lg:w-2/5"} min-h-screen md:min-h-full flex flex-col justify-center items-center p-4 sm:p-12 md:p-16 relative z-10
         ${isSplitPanel ? "bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800" : "bg-transparent"}
       `}>
         
         <div className={`w-full max-w-[420px] ${!isSplitPanel ? (login_layout === "glassmorphism" ? "bg-white/90 dark:bg-slate-900/80 backdrop-blur-xl border border-white/20 dark:border-slate-700/50" : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-[0_8px_30px_rgb(0,0,0,0.12)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)]") : ""} rounded-2xl ${!isSplitPanel ? "p-8" : ""} transition-all duration-300`}>
+          
           <div className="text-center mb-8">
+            {/* Mobile-only Header */}
+            <div className="md:hidden flex flex-col items-center justify-center gap-2 mb-8 pb-6 border-b border-slate-100 dark:border-slate-800">
+                 {logo_url ? (
+                  <img src={logo_url} alt="Logo" className="h-12 w-12 object-contain drop-shadow" />
+                ) : (
+                  <Landmark className="h-12 w-12 drop-shadow" style={{ color: theme_color_primary }} />
+                )}
+                <div className="text-center mt-2">
+                  <h1 className="font-bold text-xl tracking-tight text-slate-800 dark:text-white leading-tight">{nama_aplikasi}</h1>
+                  <span className="font-semibold text-[10px] uppercase tracking-widest leading-none mt-1 block" style={{ color: theme_color_primary }}>{pemerintah_daerah}</span>
+                </div>
+            </div>
+
             <div className="inline-flex items-center justify-center p-3.5 rounded-2xl mb-4 shadow-sm border border-emerald-200/50 dark:border-emerald-800/50" style={isSplitPanel ? { backgroundColor: theme_color_login_btn + '15', color: theme_color_login_btn } : { backgroundColor: theme_color_login_btn, color: 'white' }}>
               <ShieldCheck className="h-8 w-8" />
             </div>
@@ -299,7 +313,7 @@ export function Login({ onLogin, systemName, theme, settings }: LoginProps) {
         </div>
         
         {/* Footer Info on Mobile & Login Side */}
-        <div className={`absolute w-full bottom-6 text-center text-[10px] ${!isSplitPanel ? "text-slate-500 dark:text-slate-400" : "text-slate-400 dark:text-slate-500 dark:text-slate-400"} px-6 max-w-md`}>
+        <div className={`mt-8 w-full text-center text-[10px] ${!isSplitPanel ? "text-slate-500 dark:text-slate-400" : "text-slate-400 dark:text-slate-500"} px-6 max-w-md pb-4`}>
           <p className={`mb-1 font-semibold ${!isSplitPanel ? "text-slate-600 dark:text-slate-300" : "text-slate-500 dark:text-slate-400"}`}>© 2026 {nama_aplikasi} {pemerintah_daerah}</p>
           <div className="flex items-center justify-center gap-3 mb-2 font-medium">
             <span>Versi Sistem: v1.0.0</span>

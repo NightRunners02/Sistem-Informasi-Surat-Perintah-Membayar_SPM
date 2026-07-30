@@ -212,7 +212,7 @@ export const LaporanView: React.FC<LaporanViewProps> = ({ spms, skpds, settings 
       }
       
       // We temporarily increase scale for better resolution
-      const canvas = await html2canvas(element, { scale: 2, useCORS: true, logging: false });
+      const canvas = await html2canvas(element, { scale: 2, useCORS: true, logging: false, backgroundColor: "#ffffff" });
       const imgData = canvas.toDataURL("image/png");
       const pdf = new jsPDF({
         orientation: "portrait",
@@ -679,11 +679,11 @@ export const LaporanView: React.FC<LaporanViewProps> = ({ spms, skpds, settings 
             </div>
 
             {/* RIGHT: Print Paper Mockup Document (This block has #print-preview-modal-content for printing) */}
-            <div className="flex-1 bg-slate-100 dark:bg-slate-900 p-4 sm:p-8 overflow-y-auto max-h-[85vh]">
+            <div className="flex-1 bg-slate-100 dark:bg-slate-900 p-4 sm:p-8 overflow-auto max-h-[85vh] w-full">
               <div 
                 id="print-preview-modal-content" 
  className="bg-white text-slate-900 justify-center p-8 sm:p-11 shadow-md border border-slate-300 mx-auto max-w-[210mm] min-h-[297mm] font-serif relative"
-                style={{ contentVisibility: "auto" }}
+                style={{ contentVisibility: "auto", backgroundColor: "white", color: "black" }}
               >
                 
                 {/* 1. KOP SURAT PEMDA */}

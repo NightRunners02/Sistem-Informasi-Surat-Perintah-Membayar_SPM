@@ -40,6 +40,7 @@ export default function App() {
 
   // Layout View States
   const [activeView, setActiveView] = useState<ActiveView>("dashboard");
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [selectedSPMStatusFilter, setSelectedSPMStatusFilter] = useState<SPMStatus | "ALL">("ALL");
   const [editingSPM, setEditingSPM] = useState<SPM | null>(null);
   const [selectedSPM, setSelectedSPM] = useState<SPM | null>(null);
@@ -127,7 +128,7 @@ export default function App() {
     setCurrentUser(user);
     
     // Auto-navigate to dashboard upon switching roles
-    setActiveView("dashboard");
+    setActiveView("dashboard"); setIsMobileMenuOpen(false);
     setSelectedSPM(null);
     setEditingSPM(null);
 
@@ -210,7 +211,7 @@ export default function App() {
 
     // Close screen
     setEditingSPM(null);
-    setActiveView("spm_list");
+    setActiveView("spm_list"); setIsMobileMenuOpen(false);
   };
 
   // Update of SPM From Detail Actions (Approve/Reject File Verify/SP2D print)
@@ -348,7 +349,7 @@ export default function App() {
   // Nav helper from dashboard card clicks
   const handleNavigateToSPMListFiltered = (statusToFilter?: SPMStatus) => {
     setSelectedSPMStatusFilter(statusToFilter || "ALL");
-    setActiveView("spm_list");
+    setActiveView("spm_list"); setIsMobileMenuOpen(false);
   };
 
   // Quick read notifications
@@ -383,7 +384,7 @@ export default function App() {
   const handleLogout = () => {
     setIsLoggedIn(false);
     setCurrentUser(null);
-    setActiveView("dashboard");
+    setActiveView("dashboard"); setIsMobileMenuOpen(false);
   };
 
   if (!settings) {
@@ -405,25 +406,25 @@ export default function App() {
 
   return (
     <div className={theme === "dark" ? "dark" : ""}>
-      <div id="app-wrapper" className="min-h-screen flex flex-col font-sans text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-950 antialiased selection:bg-emerald-500 selection:text-white"
+      <div id="app-wrapper" className="min-h-screen flex flex-col font-sans text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-950 antialiased selection:bg-emerald-500 selection:text-white"
         
       >
       
       {/* 1. STATE EMBOSS TOP BAR */}
-      <header id="state-emboss-navbar" className="bg-slate-900 dark:bg-black border-b border-slate-900 dark:border-slate-800 text-white py-3.5 px-4 md:px-6 flex items-center justify-between shadow-md">
-        <div className="flex items-center gap-3">
-          <div className="bg-emerald-700/80 rounded-lg border border-emerald-500/30 text-white flex items-center justify-center shadow-inner w-9 h-9 overflow-hidden shrink-0">
+      <header id="state-emboss-navbar" className="relative z-30 bg-slate-900 dark:bg-black border-b border-slate-900 dark:border-slate-800 text-white py-2.5 md:py-3.5 px-3 md:px-6 flex items-center justify-between shadow-md">
+        <div className="flex items-center gap-2 md:gap-3">
+          <div className="bg-emerald-700/80 rounded-lg border border-emerald-500/30 text-white flex items-center justify-center shadow-inner w-7 h-7 md:w-9 md:h-9 overflow-hidden shrink-0">
             {settings?.logo_url ? (
               <img src={settings.logo_url} alt="Logo" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
             ) : (
-              <LandmarkIcon className="h-5 w-5" />
+              <LandmarkIcon className="h-4 w-4 md:h-5 md:w-5" />
             )}
           </div>
           <div>
-            <h1 className="text-sm font-extrabold text-white uppercase tracking-tight sm:text-base">
+            <h1 className="text-xs md:text-sm font-extrabold text-white uppercase tracking-tight sm:text-base leading-tight">
               {settings.pemerintah_daerah}
             </h1>
-            <p className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider mt-0.5">
+            <p className="text-[8px] md:text-[10px] text-emerald-400 font-bold uppercase tracking-wider mt-0 md:mt-0.5 max-w-[150px] sm:max-w-[250px] md:max-w-none truncate md:whitespace-normal">
               Badan Pengelolaan Keuangan dan Aset Daerah (BPKAD) • {settings.nama_aplikasi}
             </p>
           </div>
@@ -431,6 +432,10 @@ export default function App() {
 
         {/* Notif, User metadata and dropdown panel */}
         <div className="flex items-center gap-3 text-xs">
+          <button className="md:hidden p-2 text-slate-300 hover:text-white" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
+            {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+
           
           {/* Notifications Center Bell */}
           <div className="relative">
@@ -537,15 +542,23 @@ export default function App() {
       <div className="flex-1 flex flex-col md:flex-row">
         
         {/* Navigation Rail / Sidebar */}
-        <nav id="app-sidebar-nav" className="w-full md:w-64 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-6 flex flex-col gap-1 md:h-auto md:shrink-0 transition-colors">
+        {isMobileMenuOpen && <div className="fixed inset-0 bg-black/50 z-40 md:hidden" onClick={() => setIsMobileMenuOpen(false)}></div>}
+        <nav id="app-sidebar-nav" className={`w-[280px] md:w-64 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-6 flex-col gap-1 md:h-auto md:shrink-0 transition-all z-50 ${isMobileMenuOpen ? "flex fixed inset-y-0 left-0 shadow-2xl md:relative md:shadow-none" : "hidden md:flex"}`}>
           
+          
+          <div className="md:hidden flex justify-between items-center px-3 mb-4 mt-2">
+            <span className="font-bold text-slate-800 dark:text-white">Menu Navigasi</span>
+            <button className="p-1.5 bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-700 dark:hover:text-white rounded-lg transition-colors cursor-pointer" onClick={() => setIsMobileMenuOpen(false)}>
+              <X className="h-5 w-5" />
+            </button>
+          </div>
           <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest px-3 mb-2 block select-none">
             Menu Utama Aplikasi
           </span>
 
           <button
             id="nav-dashboard"
-            onClick={() => { setActiveView("dashboard"); setSelectedSPM(null); setEditingSPM(null); }}
+            onClick={() => { setActiveView("dashboard"); setIsMobileMenuOpen(false); setSelectedSPM(null); setEditingSPM(null); }}
             className={`w-full py-2.5 px-3.5 rounded-lg text-xs font-semibold flex items-center gap-2.5 transition cursor-pointer text-left ${
               activeView === "dashboard"
                 ? "bg-emerald-50 text-emerald-700 shadow-xs border border-emerald-100"
@@ -558,7 +571,7 @@ export default function App() {
 
           <button
             id="nav-spm-list"
-            onClick={() => { setActiveView("spm_list"); setSelectedSPM(null); setEditingSPM(null); setSelectedSPMStatusFilter("ALL"); }}
+            onClick={() => { setActiveView("spm_list"); setIsMobileMenuOpen(false); setSelectedSPM(null); setEditingSPM(null); setSelectedSPMStatusFilter("ALL"); }}
             className={`w-full py-2.5 px-3.5 rounded-lg text-xs font-semibold flex items-center gap-2.5 transition cursor-pointer text-left ${
               activeView === "spm_list" || activeView === "spm_form" || activeView === "spm_detail"
                 ? "bg-emerald-50 text-emerald-700 shadow-xs border border-emerald-100"
@@ -571,7 +584,7 @@ export default function App() {
 
           <button
             id="nav-laporan"
-            onClick={() => { setActiveView("laporan"); setSelectedSPM(null); setEditingSPM(null); }}
+            onClick={() => { setActiveView("laporan"); setIsMobileMenuOpen(false); setSelectedSPM(null); setEditingSPM(null); }}
             className={`w-full py-2.5 px-3.5 rounded-lg text-xs font-semibold flex items-center gap-2.5 transition cursor-pointer text-left ${
               activeView === "laporan"
                 ? "bg-emerald-50 text-emerald-700 shadow-xs border border-emerald-100"
@@ -592,7 +605,7 @@ export default function App() {
               {currentUser.role_id === UserRole.ADMIN && (
                 <button
                   id="nav-master-data"
-                  onClick={() => { setActiveView("master_data"); setSelectedSPM(null); setEditingSPM(null); }}
+                  onClick={() => { setActiveView("master_data"); setIsMobileMenuOpen(false); setSelectedSPM(null); setEditingSPM(null); }}
                   className={`w-full py-2.5 px-3.5 rounded-lg text-xs font-semibold flex items-center gap-2.5 transition cursor-pointer text-left ${
                     activeView === "master_data"
                       ? "bg-emerald-50 text-emerald-700 shadow-xs border border-emerald-100"
@@ -606,7 +619,7 @@ export default function App() {
 
               <button
                 id="nav-audit-trail"
-                onClick={() => { setActiveView("audit_trail"); setSelectedSPM(null); setEditingSPM(null); }}
+                onClick={() => { setActiveView("audit_trail"); setIsMobileMenuOpen(false); setSelectedSPM(null); setEditingSPM(null); }}
                 className={`w-full py-2.5 px-3.5 rounded-lg text-xs font-semibold flex items-center gap-2.5 transition cursor-pointer text-left ${
                   activeView === "audit_trail"
                     ? "bg-emerald-50 text-emerald-700 shadow-xs border border-emerald-100"
@@ -664,7 +677,7 @@ export default function App() {
               skpds={skpds}
               editingSPM={editingSPM}
               onSave={handleSaveSPM}
-              onCancel={() => setActiveView("spm_list")}
+              onCancel={() => { setActiveView("spm_list"); setIsMobileMenuOpen(false); }}
               settings={settings}
               kategoriSpms={kategoriSpms}
               sumberDanas={sumberDanas}
@@ -680,7 +693,7 @@ export default function App() {
               skpds={skpds}
               spm={selectedSPM}
               onUpdateSPM={handleUpdateSPMDetailActions}
-              onBack={() => setActiveView("spm_list")}
+              onBack={() => { setActiveView("spm_list"); setIsMobileMenuOpen(false); }}
               settings={settings}
             />
           )}
