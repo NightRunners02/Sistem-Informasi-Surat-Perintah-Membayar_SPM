@@ -447,7 +447,8 @@ export const getStoredData = () => {
       notifications: INITIAL_NOTIFICATIONS,
       kategoriSpms: INITIAL_KATEGORI_SPM,
       sumberDanas: INITIAL_SUMBER_DANA,
-      jenisDokumens: INITIAL_JENIS_DOKUMEN
+      jenisDokumens: INITIAL_JENIS_DOKUMEN,
+      bankPencairans: INITIAL_BANK_PENCAIRAN
     };
   }
 

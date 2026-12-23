@@ -1,22 +1,59 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 import React, { useState, useEffect } from "react";
-import { Landmark, User, Lock, Eye, EyeOff, ShieldCheck, Mail, ArrowRight, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
-import { SystemSettings } from "../types";
+import {
+  Landmark,
+  User,
+  Lock,
+  Eye,
+  EyeOff,
+  ArrowRight,
+  ArrowLeft,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+  Shield,
+  FileCheck2,
+  Clock,
+} from "lucide-react";
+import { SystemSettings, User as AppUser } from "../types";
 
 interface LoginProps {
-  onLogin: (username: string) => void;
+  onLogin: (username: string) => { ok: boolean; message?: string } | void;
   systemName: string;
-  theme: "light" | "dark";
   settings: SystemSettings;
+  users?: AppUser[];
+  onBackToHome?: () => void;
 }
 
-export function Login({ onLogin, systemName, theme, settings }: LoginProps) {
+const PREVIEW_STAGES = [
+  { code: "01", label: "Pengajuan SPM", status: "Terstruktur" },
+  { code: "02", label: "Verifikasi PPK", status: "Berjenjang" },
+  { code: "03", label: "Validasi BUD", status: "Terdokumentasi" },
+  { code: "04", label: "Penerbitan SP2D", status: "Siap Arsip" },
+];
+
+export function Login({ onLogin, settings, users = [], onBackToHome }: LoginProps) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<{ username?: string; password?: string }>({});
   const [success, setSuccess] = useState(false);
+
+  const currentYear = new Date().getFullYear();
+
+  const {
+    nama_aplikasi = "e-SPM",
+    pemerintah_daerah = "Pemerintah Daerah",
+    tahun_anggaran = currentYear,
+    logo_url,
+  } = settings || {};
 
   useEffect(() => {
     const savedUser = localStorage.getItem("spm-remember-me");
@@ -28,304 +65,435 @@ export function Login({ onLogin, systemName, theme, settings }: LoginProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading || success) return;
+
     setError("");
-    
-    if (!username || !password) {
-      setError("Username dan Password wajib diisi.");
+    const nextFieldErrors: { username?: string; password?: string } = {};
+    const trimmedUsername = username.trim().toLowerCase();
+
+    if (!trimmedUsername) {
+      nextFieldErrors.username = "Identitas pengguna wajib diisi.";
+    }
+    if (!password.trim()) {
+      nextFieldErrors.password = "Kata sandi wajib diisi.";
+    }
+
+    if (nextFieldErrors.username || nextFieldErrors.password) {
+      setFieldErrors(nextFieldErrors);
+      setError("Mohon lengkapi identitas pengguna dan kata sandi terlebih dahulu.");
       return;
     }
 
+    setFieldErrors({});
     setIsLoading(true);
 
-    // Simulate network delay
     setTimeout(() => {
-      // In development, require admin / admin123
-      if (username === "admin" && password === "admin123") {
+      // Simulation authentication: verify user exists and is active.
+      // Production deployment must delegate credential verification to Supabase Auth.
+      const matchedUser = users.find((u) => u.username.toLowerCase() === trimmedUsername);
+
+      if (trimmedUsername === "admin" && password === "admin123") {
+        if (matchedUser && !matchedUser.is_active) {
+          setError("Akun administrator ini sedang dinonaktifkan. Silakan hubungi pengelola sistem.");
+          setIsLoading(false);
+          return;
+        }
         if (rememberMe) {
-          localStorage.setItem("spm-remember-me", username);
+          localStorage.setItem("spm-remember-me", trimmedUsername);
         } else {
           localStorage.removeItem("spm-remember-me");
         }
         setSuccess(true);
         setTimeout(() => {
-          onLogin(username);
-        }, 800);
-      } else {
-        setError("Username atau Password yang Anda masukkan tidak valid. Silakan periksa kembali informasi login Anda.");
-        setIsLoading(false);
+          const result = onLogin(trimmedUsername);
+          if (result && result.ok === false) {
+            setSuccess(false);
+            setError(result.message || "Gagal masuk ke sistem. Silakan coba kembali.");
+            setIsLoading(false);
+          }
+        }, 450);
+        return;
       }
-    }, 1200);
+
+      if (matchedUser && password.trim().length >= 4) {
+        if (!matchedUser.is_active) {
+          setError("Akun Anda sedang dinonaktifkan oleh Administrator. Silakan hubungi unit BPKAD.");
+          setIsLoading(false);
+          return;
+        }
+        if (rememberMe) {
+          localStorage.setItem("spm-remember-me", trimmedUsername);
+        } else {
+          localStorage.removeItem("spm-remember-me");
+        }
+        setSuccess(true);
+        setTimeout(() => {
+          const result = onLogin(matchedUser.username);
+          if (result && result.ok === false) {
+            setSuccess(false);
+            setError(result.message || "Gagal masuk ke sistem. Silakan coba kembali.");
+            setIsLoading(false);
+          }
+        }, 450);
+        return;
+      }
+
+      setError(
+        "Identitas pengguna atau kata sandi tidak sesuai. Periksa kembali data yang Anda masukkan."
+      );
+      setIsLoading(false);
+    }, 550);
   };
-
-  const {
-    nama_aplikasi = "e-SPM",
-    pemerintah_daerah = "Pemerintah Daerah",
-    logo_url,
-    login_layout = "split_panel",
-    login_effect = "none",
-    login_animations_enabled = true,
-    login_background_url = "",
-    theme_color_primary = "#059669",
-    theme_color_login_btn = "#059669"
-  } = settings || {};
-
-  const renderVisualEffect = () => {
-    if (!login_animations_enabled || login_effect === "none") return null;
-    
-    // Simplistic visual effects rendering based on effect selection to give immediate visual feedback.
-    switch (login_effect) {
-      case "rain":
-        return <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjIwIj48bGluZSB4MT0iMiIgeTE9IjAiIHgyPSIyIiB5Mj0iMjAiIHN0cm9rZT0icmdiYSgyNTUsIDI1NSwgMjU1LCAwLjEpIiBzdHJva2Utd2lkdGg9IjEiLz48L3N2Zz4=')] opacity-50 pointer-events-none" style={{ backgroundSize: '10px 40px', animation: 'rain 0.5s linear infinite' }}/>
-      case "snow":
-        return <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1IiBoZWlnaHQ9IjUiPjxjaXJjbGUgY3g9IjIuNSIgY3k9IjIuNSIgcj0iMSIgZmlsbD0icmdiYSgyNTUsIDI1NSwgMjU1LCAwLjUpIi8+PC9zdmc+')] opacity-50 pointer-events-none" style={{ backgroundSize: '30px 30px', animation: 'snow 3s linear infinite' }}/>
-      case "particles":
-      case "floating":
-        return (
-          <>
-            <div className="absolute top-1/4 left-1/4 w-32 h-32 bg-white/10 rounded-full mix-blend-screen opacity-50 animate-pulse transition-all duration-300"></div>
-            <div className="absolute bottom-1/4 right-1/4 w-48 h-48 bg-white/10 rounded-full mix-blend-screen opacity-40 animate-pulse transition-all duration-500 delay-200"></div>
-            <div className="absolute top-1/2 right-1/3 w-20 h-20 bg-white/10 rounded-full mix-blend-screen opacity-60 animate-pulse transition-all duration-700 delay-100"></div>
-          </>
-        );
-      case "gradient":
-        return <div className="absolute inset-0 bg-gradient-to-br from-black/0 via-white/10 to-black/20 pointer-events-none animate-pulse-subtle"></div>;
-      default: return null;
-    }
-  };
-
-  const isDark = theme === "dark";
-  const bgStyle = login_background_url ? { backgroundImage: `url(${login_background_url})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: theme_color_primary } : { backgroundColor: theme_color_primary };
-
-  // Layout selection logic
-  const isSplitPanel = login_layout === "split_panel" || login_layout === "modern_government";
-  const isFullBg = login_layout === "hero_card" || login_layout === "glassmorphism" || login_layout === "enterprise";
-  const isMinimal = login_layout === "minimal";
 
   return (
-    <div className={`min-h-screen flex flex-col md:flex-row font-sans ${isDark ? "dark bg-slate-900" : "bg-slate-50 dark:bg-slate-800"} text-slate-800 dark:text-slate-200 transition-colors duration-300 relative`}>
-      
-      {/* Full Background Mode Layer */}
-      {isFullBg && (
-        <div className="absolute inset-0 z-0" style={bgStyle}>
-           <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-[2px]"></div>
-           {renderVisualEffect()}
+    <div
+      className="min-h-[100dvh] w-full max-w-full overflow-x-hidden grid grid-cols-1 lg:grid-cols-12 bg-[#F7F8FA] text-[#0B1F3A] antialiased selection:bg-[#1D4ED8] selection:text-white"
+      style={{ fontFamily: "var(--font-gov)" }}
+    >
+      {/* LEFT COLUMN — Institutional Branding & System Information (Desktop) */}
+      <aside className="hidden lg:flex lg:col-span-6 xl:col-span-7 relative flex-col justify-between bg-[#0B1F3A] text-white p-10 xl:p-14 overflow-hidden">
+        {/* Subtle architectural line grid */}
+        <div className="absolute inset-0 opacity-[0.045] pointer-events-none" aria-hidden="true">
+          <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="gov-login-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+                <path d="M 48 0 L 0 0 0 48" fill="none" stroke="white" strokeWidth="1" />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#gov-login-grid)" />
+          </svg>
         </div>
-      )}
 
-      {/* Left Panel - Hero/Info (Visible in non-minimal mode when split) */}
-      {!isMinimal && (
-        <div className={`hidden md:flex w-full md:w-1/2 lg:w-3/5 p-8 md:p-12 lg:p-20 flex-col justify-between relative overflow-hidden text-white z-10 
-          ${isSplitPanel ? "" : "md:bg-transparent"}
-        `}
-        style={isSplitPanel ? bgStyle : {}}
-        >
-          {isSplitPanel && (
-            <>
-              <div className="absolute inset-0 opacity-10 pointer-events-none">
-                <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-                  <defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" strokeWidth="1" /></pattern></defs>
-                  <rect width="100%" height="100%" fill="url(#grid)" />
-                </svg>
-              </div>
-              <div className="absolute inset-0 bg-black/10 mix-blend-multiply"></div>
-              {renderVisualEffect()}
-            </>
-          )}
-
-          <div className="relative z-10 w-full max-w-xl mx-auto md:mx-0">
-            <div className={`flex items-center gap-3 mb-10 ${!isSplitPanel ? "justify-center md:justify-start" : ""}`}>
-              <div className="flex items-center justify-center">
-                {logo_url ? (
-                  <img src={logo_url} alt="Logo" className="h-14 w-14 object-contain drop-shadow" />
-                ) : (
-                  <Landmark className="h-14 w-14 text-white drop-shadow" />
-                )}
-              </div>
-              <div>
-                <h1 className="font-bold text-xl md:text-2xl tracking-tight text-white mb-0.5 drop-shadow">{nama_aplikasi}</h1>
-                <span className="font-semibold text-[10px] uppercase tracking-widest text-emerald-100/90 drop-shadow">{pemerintah_daerah}</span>
-              </div>
+        {/* Top Brand Lockup */}
+        <div className="relative z-10 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="h-11 w-11 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center shrink-0 overflow-hidden">
+              {logo_url ? (
+                <img
+                  src={logo_url}
+                  alt={`Logo ${nama_aplikasi}`}
+                  className="h-full w-full object-cover"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <Landmark className="h-5 w-5 text-[#C59B52]" aria-hidden="true" />
+              )}
             </div>
-
-            <div className={`space-y-6 ${!isSplitPanel ? "text-center md:text-left" : ""}`}>
-              <h2 className={`text-3xl md:text-4xl lg:text-5xl font-extrabold text-white leading-tight drop-shadow-lg`}>
-                Sistem Informasi <br/> Surat Perintah Membayar
-              </h2>
-              <p className="text-white/90 text-sm md:text-base leading-relaxed max-w-lg font-medium drop-shadow">
-                Platform Digital Pengelolaan, Verifikasi, dan Monitoring Surat Perintah Membayar. Menyederhanakan tata kelola keuangan daerah dengan transparansi, kecepatan, dan akurasi tinggi.
+            <div className="min-w-0">
+              <p className="text-base font-bold tracking-tight text-white truncate">
+                Sistem Informasi SPM &amp; SP2D
               </p>
-
-              <div className={`flex flex-wrap gap-4 pt-6 ${!isSplitPanel ? "justify-center md:justify-start" : ""}`}>
-                <div className="bg-white/10 border border-white/20 backdrop-blur-md px-4 py-2.5 rounded-lg flex items-center gap-2 shadow-lg">
-                  <ShieldCheck className="h-5 w-5 text-white" />
-                  <span className="text-xs font-semibold text-white drop-shadow">Keamanan Berlapis</span>
-                </div>
-                <div className="bg-white/10 border border-white/20 backdrop-blur-md px-4 py-2.5 rounded-lg flex items-center gap-2 shadow-lg">
-                  <Landmark className="h-5 w-5 text-white" />
-                  <span className="text-xs font-semibold text-white drop-shadow">Terintegrasi Keuangan</span>
-                </div>
-              </div>
+              <p className="text-xs text-slate-300 truncate">
+                {pemerintah_daerah} · Tahun Anggaran {tahun_anggaran}
+              </p>
             </div>
-          </div>
-
-          <div className="relative z-10 mt-12 md:mt-0 font-medium text-xs text-white/50 hidden md:block">
-            Inovasi Digitalisasi Tata Kelola Anggaran © 2026 {pemerintah_daerah}
           </div>
         </div>
-      )}
 
-      {/* Right Panel - Login Form (Or Centered) */}
-      <div className={`w-full ${isMinimal ? "md:w-full" : "md:w-1/2 lg:w-2/5"} min-h-screen md:min-h-full flex flex-col justify-center items-center p-4 sm:p-12 md:p-16 relative z-10
-        ${isSplitPanel ? "bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800" : "bg-transparent"}
-      `}>
-        
-        <div className={`w-full max-w-[420px] ${!isSplitPanel ? (login_layout === "glassmorphism" ? "bg-white/90 dark:bg-slate-900/80 backdrop-blur-xl border border-white/20 dark:border-slate-700/50" : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-[0_8px_30px_rgb(0,0,0,0.12)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)]") : ""} rounded-2xl ${!isSplitPanel ? "p-8" : ""} transition-all duration-300`}>
-          
-          <div className="text-center mb-8">
-            {/* Mobile-only Header */}
-            <div className="md:hidden flex flex-col items-center justify-center gap-2 mb-8 pb-6 border-b border-slate-100 dark:border-slate-800">
-                 {logo_url ? (
-                  <img src={logo_url} alt="Logo" className="h-12 w-12 object-contain drop-shadow" />
-                ) : (
-                  <Landmark className="h-12 w-12 drop-shadow" style={{ color: theme_color_primary }} />
-                )}
-                <div className="text-center mt-2">
-                  <h1 className="font-bold text-xl tracking-tight text-slate-800 dark:text-white leading-tight">{nama_aplikasi}</h1>
-                  <span className="font-semibold text-[10px] uppercase tracking-widest leading-none mt-1 block" style={{ color: theme_color_primary }}>{pemerintah_daerah}</span>
-                </div>
+        {/* Center Editorial Copy + Restrained Document Flow Preview */}
+        <div className="relative z-10 max-w-xl my-auto py-10 space-y-8">
+          <div className="space-y-4">
+            <div className="flex items-center gap-3">
+              <span className="h-[1px] w-8 bg-[#C59B52]" aria-hidden="true" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300">
+                Portal Layanan Keuangan Daerah
+              </span>
             </div>
-
-            <div className="inline-flex items-center justify-center p-3.5 rounded-2xl mb-4 shadow-sm border border-emerald-200/50 dark:border-emerald-800/50" style={isSplitPanel ? { backgroundColor: theme_color_login_btn + '15', color: theme_color_login_btn } : { backgroundColor: theme_color_login_btn, color: 'white' }}>
-              <ShieldCheck className="h-8 w-8" />
-            </div>
-            <h3 className="text-2xl font-extrabold text-slate-800 dark:text-white">Selamat Datang</h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 font-medium">
-              Silakan masuk menggunakan akun aktif Anda
+            <h1 className="text-3xl xl:text-[2.65rem] font-bold tracking-[-0.025em] leading-[1.14] text-white [text-wrap:balance]">
+              Layanan Keuangan Daerah dalam Satu Sistem Terintegrasi
+            </h1>
+            <p className="text-[15px] text-slate-300 leading-[1.7] max-w-lg">
+              Mendukung pengelolaan pengajuan, pemeriksaan kelengkapan, verifikasi, validasi, dan pencairan Surat Perintah Membayar (SPM) hingga penerbitan SP2D secara tertib dan terdokumentasi.
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Clean Illustrative Administrative Document Card (Dummy Data Only) */}
+          <div className="rounded-lg border border-white/15 bg-[#10294A] overflow-hidden">
+            <div className="px-5 py-3 border-b border-white/10 flex items-center justify-between gap-2 text-xs">
+              <span className="inline-flex items-center gap-2 font-semibold text-white">
+                <FileCheck2 className="h-4 w-4 text-[#C59B52]" aria-hidden="true" />
+                Ringkasan Alur Dokumen
+              </span>
+              <span className="text-[11px] text-slate-400">Ilustrasi · Data Contoh</span>
+            </div>
+            <div className="divide-y divide-white/10">
+              {PREVIEW_STAGES.map((stage) => (
+                <div
+                  key={stage.code}
+                  className="px-5 py-3 flex items-center justify-between gap-4 text-xs"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="font-mono font-semibold text-[#C59B52] tabular-nums shrink-0">
+                      {stage.code}
+                    </span>
+                    <span className="font-medium text-slate-100 truncate">{stage.label}</span>
+                  </div>
+                  <span className="text-slate-400 shrink-0">{stage.status}</span>
+                </div>
+              ))}
+            </div>
+            <div className="px-5 py-2.5 bg-white/[0.03] border-t border-white/10 flex items-center justify-between gap-2 text-[11px] text-slate-400">
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                Nomor contoh: CONTOH/SPM/{tahun_anggaran}
+              </span>
+              <span className="font-mono tabular-nums">BPKAD</span>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-2.5 text-xs text-slate-300 leading-relaxed max-w-lg">
+            <Shield className="h-4 w-4 text-[#C59B52] shrink-0 mt-0.5" aria-hidden="true" />
+            <p>
+              Sistem ini diperuntukkan khusus bagi pengguna yang memiliki akun aktif dan hak akses resmi di lingkungan {pemerintah_daerah}.
+            </p>
+          </div>
+        </div>
+
+        {/* Bottom Legal Line */}
+        <div className="relative z-10 text-xs text-slate-400 flex items-center justify-between gap-4 border-t border-white/10 pt-5 tabular-nums">
+          <span>© {currentYear} Sistem Informasi SPM &amp; SP2D · {pemerintah_daerah}</span>
+          <span className="text-slate-500">Portal Resmi</span>
+        </div>
+      </aside>
+
+      {/* RIGHT COLUMN — Login Form Surface */}
+      <main className="lg:col-span-6 xl:col-span-5 min-w-0 flex flex-col justify-between px-4 py-6 sm:px-8 sm:py-10 lg:px-12 lg:py-10 bg-white lg:border-l lg:border-slate-200">
+        {/* Top Utility Row */}
+        <div className="w-full max-w-[420px] mx-auto flex items-center justify-between gap-2 min-h-[36px]">
+          {onBackToHome ? (
+            <button
+              type="button"
+              onClick={onBackToHome}
+              className="inline-flex items-center gap-1.5 min-h-[40px] -ml-2 px-2 rounded-md text-xs font-semibold text-slate-600 hover:text-[#0B1F3A] hover:bg-slate-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span>Kembali ke Beranda</span>
+            </button>
+          ) : (
+            <span />
+          )}
+          <span className="text-[11px] font-medium text-slate-400 tabular-nums">
+            TA {tahun_anggaran}
+          </span>
+        </div>
+
+        {/* Center Form Block */}
+        <div className="w-full max-w-[420px] mx-auto my-auto py-8 sm:py-10">
+          {/* Compact Mobile-Only Branding */}
+          <div className="lg:hidden flex items-center gap-3 pb-6 mb-6 border-b border-slate-200">
+            <div className="h-10 w-10 rounded-lg bg-[#0B1F3A] text-white flex items-center justify-center shrink-0 overflow-hidden">
+              {logo_url ? (
+                <img
+                  src={logo_url}
+                  alt={`Logo ${nama_aplikasi}`}
+                  className="h-full w-full object-cover"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <Landmark className="h-5 w-5 text-[#C59B52]" aria-hidden="true" />
+              )}
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-bold tracking-tight text-[#0B1F3A] truncate">
+                Sistem Informasi SPM &amp; SP2D
+              </p>
+              <p className="text-xs text-slate-500 truncate">{pemerintah_daerah}</p>
+            </div>
+          </div>
+
+          {/* Form Header */}
+          <div className="space-y-2 mb-7">
+            <h2 className="text-2xl sm:text-[1.75rem] font-bold tracking-[-0.02em] text-[#0B1F3A]">
+              Selamat Datang Kembali
+            </h2>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Silakan masuk menggunakan akun yang telah terdaftar untuk melanjutkan.
+            </p>
+          </div>
+
+          {/* Form */}
+          <form onSubmit={handleSubmit} noValidate className="space-y-5">
+            {/* Alert Messages */}
             {error && (
-              <div className="bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800/50 text-rose-700 dark:text-rose-400 p-3.5 rounded-xl text-xs font-semibold flex items-start gap-2.5 animate-fade-in shadow-sm">
-                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+              <div
+                role="alert"
+                className="rounded-md border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs sm:text-[13px] font-medium text-rose-800 flex items-start gap-2.5 gov-panel-switch"
+              >
+                <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
                 <p className="leading-relaxed">{error}</p>
               </div>
             )}
-            
+
             {success && (
-              <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800/50 text-emerald-700 dark:text-emerald-400 p-3.5 rounded-xl text-xs font-semibold flex items-center gap-2.5 animate-fade-in shadow-sm">
-                <CheckCircle2 className="h-4 w-4 shrink-0" />
-                <p>Autentikasi berhasil, mengarahkan ke Dashboard...</p>
+              <div
+                role="status"
+                className="rounded-md border border-blue-200 bg-blue-50 px-3.5 py-3 text-xs sm:text-[13px] font-medium text-[#0B1F3A] flex items-center gap-2.5 gov-panel-switch"
+              >
+                <CheckCircle2 className="h-4 w-4 text-[#1D4ED8] shrink-0" aria-hidden="true" />
+                <p>Berhasil masuk. Mengarahkan ke ruang kerja Anda...</p>
               </div>
             )}
 
-            <div className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5" htmlFor="username">
-                  Username
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 dark:text-slate-500 dark:text-slate-400">
-                    <User className="h-4.5 w-4.5" />
-                  </div>
-                  <input
-                    id="username"
-                    type="text"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="Masukkan username Anda"
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 dark:focus:border-emerald-500 transition-all shadow-sm"
-                    disabled={isLoading || success}
-                    required
-                  />
-                </div>
+            {/* Username / Identity Field */}
+            <div className="space-y-1.5">
+              <label
+                htmlFor="login-username"
+                className="block text-[13px] font-semibold text-[#0B1F3A]"
+              >
+                Identitas Pengguna (Username)
+              </label>
+              <div className="relative">
+                <span
+                  className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400"
+                  aria-hidden="true"
+                >
+                  <User className="h-4 w-4" />
+                </span>
+                <input
+                  id="login-username"
+                  name="username"
+                  type="text"
+                  autoComplete="username"
+                  value={username}
+                  onChange={(e) => {
+                    setUsername(e.target.value);
+                    if (fieldErrors.username) {
+                      setFieldErrors((prev) => ({ ...prev, username: undefined }));
+                    }
+                  }}
+                  placeholder="Masukkan username terdaftar"
+                  aria-invalid={Boolean(fieldErrors.username)}
+                  aria-describedby={fieldErrors.username ? "login-username-error" : undefined}
+                  disabled={isLoading || success}
+                  className={`w-full min-h-[46px] pl-10 pr-4 py-2.5 rounded-md bg-white text-sm text-[#0B1F3A] placeholder:text-slate-400 border transition-colors duration-150 focus:outline-none focus:ring-2 disabled:bg-slate-50 disabled:text-slate-500 ${
+                    fieldErrors.username
+                      ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/20"
+                      : "border-slate-300 hover:border-slate-400 focus:border-[#1D4ED8] focus:ring-[#1D4ED8]/15"
+                  }`}
+                />
               </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5" htmlFor="password">
-                  Password
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 dark:text-slate-500 dark:text-slate-400">
-                    <Lock className="h-4.5 w-4.5" />
-                  </div>
-                  <input
-                    id="password"
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Masukkan password Anda"
-                    className="w-full pl-10 pr-11 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 dark:focus:border-emerald-500 transition-all shadow-sm"
-                    disabled={isLoading || success}
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:text-slate-400 dark:hover:text-slate-300 transition-colors"
-                  >
-                    {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
-                  </button>
-                </div>
-              </div>
+              {fieldErrors.username && (
+                <p id="login-username-error" className="text-xs font-medium text-rose-700">
+                  {fieldErrors.username}
+                </p>
+              )}
             </div>
 
-            <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 cursor-pointer group">
-                <div className="relative flex items-center">
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                    className="peer sr-only"
-                  />
-                  <div className="h-4 w-4 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 peer-checked:bg-emerald-600 peer-checked:border-emerald-600 transition-colors"></div>
-                  <svg className="absolute w-3 h-3 left-0.5 pointer-events-none text-white opacity-0 peer-checked:opacity-100 transition-opacity" viewBox="0 0 14 14" fill="none">
-                    <path d="M3 8L6 11L11 3.5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor"/>
-                  </svg>
-                </div>
-                <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 group-hover:text-slate-800 dark:text-slate-100 dark:group-hover:text-slate-300 transition-colors">
+            {/* Password Field */}
+            <div className="space-y-1.5">
+              <label
+                htmlFor="login-password"
+                className="block text-[13px] font-semibold text-[#0B1F3A]"
+              >
+                Kata Sandi
+              </label>
+              <div className="relative">
+                <span
+                  className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400"
+                  aria-hidden="true"
+                >
+                  <Lock className="h-4 w-4" />
+                </span>
+                <input
+                  id="login-password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (fieldErrors.password) {
+                      setFieldErrors((prev) => ({ ...prev, password: undefined }));
+                    }
+                  }}
+                  placeholder="Masukkan kata sandi"
+                  aria-invalid={Boolean(fieldErrors.password)}
+                  aria-describedby={fieldErrors.password ? "login-password-error" : undefined}
+                  disabled={isLoading || success}
+                  className={`w-full min-h-[46px] pl-10 pr-12 py-2.5 rounded-md bg-white text-sm text-[#0B1F3A] placeholder:text-slate-400 border transition-colors duration-150 focus:outline-none focus:ring-2 disabled:bg-slate-50 disabled:text-slate-500 ${
+                    fieldErrors.password
+                      ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/20"
+                      : "border-slate-300 hover:border-slate-400 focus:border-[#1D4ED8] focus:ring-[#1D4ED8]/15"
+                  }`}
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                  aria-pressed={showPassword}
+                  disabled={isLoading || success}
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute inset-y-0 right-0 w-11 flex items-center justify-center text-slate-400 hover:text-[#0B1F3A] transition-colors cursor-pointer disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] rounded-r-md"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+              {fieldErrors.password && (
+                <p id="login-password-error" className="text-xs font-medium text-rose-700">
+                  {fieldErrors.password}
+                </p>
+              )}
+            </div>
+
+            {/* Remember Me */}
+            <div className="flex items-center justify-between gap-2 pt-0.5">
+              <label className="inline-flex items-center gap-2.5 cursor-pointer select-none min-h-[36px]">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  disabled={isLoading || success}
+                  className="h-4 w-4 rounded border-slate-300 text-[#1D4ED8] accent-[#1D4ED8] cursor-pointer focus:ring-2 focus:ring-[#1D4ED8]/30"
+                />
+                <span className="text-[13px] font-medium text-slate-700">
                   Ingat Saya
                 </span>
               </label>
             </div>
 
+            {/* Primary Submit Button */}
             <button
               type="submit"
               disabled={isLoading || success}
-              style={{ backgroundColor: theme_color_login_btn }}
-              className="w-full text-white font-bold py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-75 disabled:pointer-events-none disabled:transform-none flex items-center justify-center gap-2 mt-4 cursor-pointer hover:brightness-110"
+              className="w-full min-h-[48px] px-5 py-3 rounded-md bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] active:translate-y-px transition-all duration-150 disabled:opacity-70 disabled:pointer-events-none flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-offset-2"
             >
               {isLoading || success ? (
                 <>
-                  <Loader2 className="h-5 w-5 animate-spin" />
-                  <span>Memproses...</span>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <span>{success ? "Mengalihkan..." : "Memverifikasi..."}</span>
                 </>
               ) : (
                 <>
-                  <span>Masuk Sistem</span>
-                  <ArrowRight className="h-5 w-5" />
+                  <span>Masuk ke Sistem</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </>
               )}
             </button>
           </form>
 
-        </div>
-        
-        {/* Footer Info on Mobile & Login Side */}
-        <div className={`mt-8 w-full text-center text-[10px] ${!isSplitPanel ? "text-slate-500 dark:text-slate-400" : "text-slate-400 dark:text-slate-500"} px-6 max-w-md pb-4`}>
-          <p className={`mb-1 font-semibold ${!isSplitPanel ? "text-slate-600 dark:text-slate-300" : "text-slate-500 dark:text-slate-400"}`}>© 2026 {nama_aplikasi} {pemerintah_daerah}</p>
-          <div className="flex items-center justify-center gap-3 mb-2 font-medium">
-            <span>Versi Sistem: v1.0.0</span>
-            <span className="w-1 h-1 bg-slate-400 dark:bg-slate-500 rounded-full"></span>
-            <span className="flex items-center gap-1 font-bold" style={{ color: theme_color_primary }}>
-              <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: theme_color_primary }}></span>
-              Online
-            </span>
+          {/* Support & Simulation Guidance */}
+          <div className="mt-7 pt-5 border-t border-slate-200 space-y-3 text-xs text-slate-500 leading-relaxed">
+            <p>
+              Lupa kata sandi atau membutuhkan aktivasi akun? Hubungi Administrator Sistem pada unit BPKAD {pemerintah_daerah}.
+            </p>
+            <p className="rounded-md bg-[#F7F8FA] border border-slate-200 px-3.5 py-2.5 text-[11px] text-slate-600">
+              Mode simulasi lokal: gunakan{" "}
+              <strong className="font-mono font-semibold text-[#0B1F3A]">admin</strong> /{" "}
+              <strong className="font-mono font-semibold text-[#0B1F3A]">admin123</strong>{" "}
+              atau akun pengguna aktif yang terdaftar.
+            </p>
           </div>
-          <p className="leading-relaxed opacity-80">Dilindungi dengan autentikasi berlapis dan audit trail untuk menjaga keamanan data keuangan daerah.</p>
         </div>
-      </div>
+
+        {/* Compact Footer */}
+        <footer className="w-full max-w-[420px] mx-auto pt-4 text-center lg:text-left text-[11px] text-slate-500">
+          <p className="lg:hidden tabular-nums">
+            © {currentYear} Sistem Informasi SPM &amp; SP2D · {pemerintah_daerah}
+          </p>
+          <p className="hidden lg:block text-slate-400">
+            Akses terbatas · Dilengkapi pencatatan riwayat aktivitas pengguna.
+          </p>
+        </footer>
+      </main>
     </div>
   );
 }
