@@ -24,6 +24,7 @@ import {
   FileSpreadsheet,
 } from "lucide-react";
 import { SystemSettings } from "../types";
+import { LandingCursor } from "./LandingCursor";
 
 interface LandingPageProps {
   settings: SystemSettings;
@@ -522,6 +523,9 @@ export function LandingPage({ settings, onEnterLogin }: LandingPageProps) {
       className="min-h-screen w-full max-w-full overflow-x-clip bg-[#F7F8FA] text-[#0B1F3A] antialiased selection:bg-[#1D4ED8] selection:text-white"
       style={{ fontFamily: "var(--font-gov)" }}
     >
+      {/* CUSTOM CURSOR & MOUSE INTERACTION (Active only on fine pointers) */}
+      <LandingCursor containerRef={pageRef} />
+
       {/* FIXED TOP SCROLL PROGRESS BAR (4px, 0% -> 100%, bidirectional) */}
       <div className="gov-scroll-progress" aria-hidden="true">
         <div ref={progressBarFillRef} className="gov-scroll-progress-fill" />
@@ -599,7 +603,9 @@ export function LandingPage({ settings, onEnterLogin }: LandingPageProps) {
             <button
               type="button"
               onClick={onEnterLogin}
-              className="hidden sm:inline-flex items-center justify-center min-h-[38px] px-5 py-2 rounded-md bg-[#0B1F3A] text-white text-sm font-semibold hover:bg-[#16335B] hover:-translate-y-px transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-offset-2"
+              data-magnetic="5"
+              data-cursor="button"
+              className="gov-magnetic hidden sm:inline-flex items-center justify-center min-h-[38px] px-5 py-2 rounded-md bg-[#0B1F3A] text-white text-sm font-semibold hover:bg-[#16335B] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-offset-2"
             >
               Masuk
             </button>
@@ -674,14 +680,16 @@ export function LandingPage({ settings, onEnterLogin }: LandingPageProps) {
             className="absolute inset-0 pointer-events-none opacity-[0.42] will-change-transform"
             aria-hidden="true"
           >
-            <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <pattern id="landing-hero-grid" width="56" height="56" patternUnits="userSpaceOnUse">
-                  <path d="M 56 0 L 0 0 0 56" fill="none" stroke="#E2E8F0" strokeWidth="1" />
-                </pattern>
-              </defs>
-              <rect width="100%" height="100%" fill="url(#landing-hero-grid)" />
-            </svg>
+            <div data-mouse-parallax="8" className="w-full h-full will-change-transform">
+              <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <pattern id="landing-hero-grid" width="56" height="56" patternUnits="userSpaceOnUse">
+                    <path d="M 56 0 L 0 0 0 56" fill="none" stroke="#E2E8F0" strokeWidth="1" />
+                  </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#landing-hero-grid)" />
+              </svg>
+            </div>
           </div>
 
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-24">
@@ -710,7 +718,9 @@ export function LandingPage({ settings, onEnterLogin }: LandingPageProps) {
                     <button
                       type="button"
                       onClick={onEnterLogin}
-                      className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] hover:-translate-y-px transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-offset-2"
+                      data-magnetic="6"
+                      data-cursor="button"
+                      className="gov-magnetic w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-offset-2"
                     >
                       <span>Masuk ke Sistem</span>
                       <ArrowRight className="h-4 w-4" />
@@ -718,7 +728,9 @@ export function LandingPage({ settings, onEnterLogin }: LandingPageProps) {
                     <button
                       type="button"
                       onClick={() => scrollToSection("tentang")}
-                      className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center px-6 py-3 rounded-md border border-slate-300 bg-white text-[#0B1F3A] text-sm font-semibold hover:bg-slate-50 hover:border-slate-400 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2"
+                      data-magnetic="5"
+                      data-cursor="button"
+                      className="gov-magnetic w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center px-6 py-3 rounded-md border border-slate-300 bg-white text-[#0B1F3A] text-sm font-semibold hover:bg-slate-50 hover:border-slate-400 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2"
                     >
                       Pelajari Sistem
                     </button>
@@ -740,23 +752,42 @@ export function LandingPage({ settings, onEnterLogin }: LandingPageProps) {
                 <div
                   ref={heroPlateARef}
                   aria-hidden="true"
-                  className="hidden sm:block absolute top-0 left-0 w-2/3 h-4/5 rounded-xl border border-slate-200 bg-[#F1F5F9] will-change-transform"
+                  className="hidden sm:block absolute top-0 left-0 w-2/3 h-4/5 will-change-transform"
                   style={{ transform: "translate3d(-14px, -14px, 0) rotate(-2.5deg)" }}
-                />
+                >
+                  <div
+                    data-mouse-parallax="-14"
+                    className="w-full h-full rounded-xl border border-slate-200 bg-[#F1F5F9] will-change-transform"
+                  />
+                </div>
                 {/* Background geometric document plate B */}
                 <div
                   ref={heroPlateBRef}
                   aria-hidden="true"
-                  className="hidden sm:block absolute bottom-0 right-0 w-3/5 h-3/5 rounded-xl border border-[#C59B52]/35 bg-[#0B1F3A]/[0.04] will-change-transform"
+                  className="hidden sm:block absolute bottom-0 right-0 w-3/5 h-3/5 will-change-transform"
                   style={{ transform: "translate3d(14px, 14px, 0) rotate(2deg)" }}
-                />
+                >
+                  <div
+                    data-mouse-parallax="16"
+                    className="w-full h-full rounded-xl border border-[#C59B52]/35 bg-[#0B1F3A]/[0.04] will-change-transform"
+                  />
+                </div>
 
                 <div
                   ref={heroVisualRef}
-                  className="relative z-10 rounded-xl border border-slate-200 bg-white shadow-[0_18px_46px_-18px_rgba(11,31,58,0.2)] overflow-hidden will-change-transform"
+                  className="relative z-10 will-change-transform"
                 >
+                  <div
+                    data-mouse-parallax="5"
+                    className="will-change-transform"
+                  >
+                    <div
+                      data-cursor="visual"
+                      data-tilt-max="1.8"
+                      className="gov-tilt-card rounded-xl border border-slate-200 bg-white shadow-[0_18px_46px_-18px_rgba(11,31,58,0.2)] overflow-hidden"
+                    >
                   {/* Mock Workspace Top Chrome */}
-                  <div className="bg-[#0B1F3A] text-white px-4 sm:px-5 py-3 flex items-center justify-between gap-3">
+                  <div data-cursor-theme="dark" className="bg-[#0B1F3A] text-white px-4 sm:px-5 py-3 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Landmark className="h-4 w-4 text-[#C59B52] shrink-0" aria-hidden="true" />
                       <span className="text-xs font-semibold tracking-tight truncate">
@@ -982,6 +1013,8 @@ export function LandingPage({ settings, onEnterLogin }: LandingPageProps) {
                       <span className="font-mono text-slate-400 tabular-nums">TA {tahunAnggaran}</span>
                     </div>
                   </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1021,7 +1054,8 @@ export function LandingPage({ settings, onEnterLogin }: LandingPageProps) {
                       key={item}
                       data-motion={idx % 2 === 0 ? "scale-left" : "scale-right"}
                       data-motion-offset={(idx * 0.022).toFixed(3)}
-                      className="py-4 border-b border-slate-200 flex items-center gap-3 min-w-0"
+                      data-cursor="card"
+                      className="gov-spotlight-row py-4 border-b border-slate-200 flex items-center gap-3 min-w-0"
                     >
                       <span className="text-xs font-mono font-semibold text-[#A67C37] tabular-nums shrink-0">
                         {String(idx + 1).padStart(2, "0")}
@@ -1176,99 +1210,118 @@ export function LandingPage({ settings, onEnterLogin }: LandingPageProps) {
               </h2>
             </div>
 
-            {/* Top Asymmetric Spotlight Pair (opposing left/right depth slides) */}
+            {/* Top Asymmetric Spotlight Pair (opposing left/right depth slides + inner 3D tilt) */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-10">
-              <article
+              <div
                 data-motion="card-left"
                 data-motion-offset="0"
-                className="lg:col-span-7 bg-white border border-slate-200 rounded-lg p-6 sm:p-8 flex flex-col justify-between gap-8 hover:shadow-[0_12px_30px_-14px_rgba(11,31,58,0.16)] transition-shadow duration-200 min-w-0"
+                className="lg:col-span-7 min-w-0"
               >
-                <div className="space-y-4">
-                  <div
-                    data-icon-spin
-                    className="h-10 w-10 rounded-md bg-[#0B1F3A] text-white flex items-center justify-center will-change-transform"
-                  >
-                    <FileSpreadsheet className="h-5 w-5" aria-hidden="true" />
+                <article
+                  data-cursor="card"
+                  data-tilt-max="2.8"
+                  className="gov-tilt-card h-full bg-white border border-slate-200 rounded-lg p-6 sm:p-8 flex flex-col justify-between gap-8 hover:shadow-[0_12px_30px_-14px_rgba(11,31,58,0.16)] transition-shadow duration-200"
+                >
+                  <div className="space-y-4">
+                    <div
+                      data-icon-spin
+                      className="h-10 w-10 rounded-md bg-[#0B1F3A] text-white flex items-center justify-center will-change-transform"
+                    >
+                      <FileSpreadsheet className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <h3 className="text-xl sm:text-2xl font-bold text-[#0B1F3A] tracking-tight">
+                      Pengajuan SPM Digital
+                    </h3>
+                    <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed max-w-xl">
+                      Penyusunan data pengajuan SPM dilakukan secara terstruktur mencakup kategori belanja, sumber dana, rekening penerima, potongan, dan perhitungan nilai bersih sebelum diajukan beserta lampiran wajib.
+                    </p>
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-bold text-[#0B1F3A] tracking-tight">
-                    Pengajuan SPM Digital
-                  </h3>
-                  <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed max-w-xl">
-                    Penyusunan data pengajuan SPM dilakukan secara terstruktur mencakup kategori belanja, sumber dana, rekening penerima, potongan, dan perhitungan nilai bersih sebelum diajukan beserta lampiran wajib.
-                  </p>
-                </div>
-                <div className="pt-5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-                  <div>
-                    <p className="text-slate-400">Komponen</p>
-                    <p className="font-semibold text-[#0B1F3A] mt-0.5">Identitas &amp; Kategori SPM</p>
+                  <div className="pt-5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                    <div>
+                      <p className="text-slate-400">Komponen</p>
+                      <p className="font-semibold text-[#0B1F3A] mt-0.5">Identitas &amp; Kategori SPM</p>
+                    </div>
+                    <div>
+                      <p className="text-slate-400">Perhitungan</p>
+                      <p className="font-semibold text-[#0B1F3A] mt-0.5">Bruto, Potongan, Netto</p>
+                    </div>
+                    <div>
+                      <p className="text-slate-400">Lampiran</p>
+                      <p className="font-semibold text-[#0B1F3A] mt-0.5">Persyaratan Terkelompok</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-slate-400">Perhitungan</p>
-                    <p className="font-semibold text-[#0B1F3A] mt-0.5">Bruto, Potongan, Netto</p>
-                  </div>
-                  <div>
-                    <p className="text-slate-400">Lampiran</p>
-                    <p className="font-semibold text-[#0B1F3A] mt-0.5">Persyaratan Terkelompok</p>
-                  </div>
-                </div>
-              </article>
+                </article>
+              </div>
 
-              <article
+              <div
                 data-motion="card-right"
                 data-motion-offset="0.03"
-                className="lg:col-span-5 bg-[#0B1F3A] text-white rounded-lg p-6 sm:p-8 flex flex-col justify-between gap-8 hover:shadow-[0_14px_34px_-14px_rgba(11,31,58,0.38)] transition-shadow duration-200 min-w-0"
+                className="lg:col-span-5 min-w-0"
               >
-                <div className="space-y-4">
-                  <div
-                    data-icon-spin
-                    className="h-10 w-10 rounded-md bg-white/10 text-[#C59B52] flex items-center justify-center will-change-transform"
-                  >
-                    <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
+                <article
+                  data-cursor="card"
+                  data-cursor-theme="dark"
+                  data-tilt-max="3.2"
+                  className="gov-tilt-card h-full bg-[#0B1F3A] text-white rounded-lg p-6 sm:p-8 flex flex-col justify-between gap-8 hover:shadow-[0_14px_34px_-14px_rgba(11,31,58,0.38)] transition-shadow duration-200"
+                >
+                  <div className="space-y-4">
+                    <div
+                      data-icon-spin
+                      className="h-10 w-10 rounded-md bg-white/10 text-[#C59B52] flex items-center justify-center will-change-transform"
+                    >
+                      <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                      Verifikasi dan Validasi
+                    </h3>
+                    <p className="text-sm sm:text-[15px] text-slate-300 leading-relaxed">
+                      Setiap dokumen persyaratan diperiksa satu per satu pada tahap PPK dan BUD. Jika terdapat kekurangan, catatan revisi dikirim kembali secara jelas untuk diperbaiki.
+                    </p>
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-                    Verifikasi dan Validasi
-                  </h3>
-                  <p className="text-sm sm:text-[15px] text-slate-300 leading-relaxed">
-                    Setiap dokumen persyaratan diperiksa satu per satu pada tahap PPK dan BUD. Jika terdapat kekurangan, catatan revisi dikirim kembali secara jelas untuk diperbaiki.
-                  </p>
-                </div>
-                <div className="pt-5 border-t border-white/15 space-y-2 text-xs text-slate-300">
-                  <div className="flex items-center gap-2">
-                    <Check className="h-3.5 w-3.5 text-[#C59B52] shrink-0" aria-hidden="true" />
-                    <span>Pemeriksaan kelengkapan dokumen wajib</span>
+                  <div className="pt-5 border-t border-white/15 space-y-2 text-xs text-slate-300">
+                    <div className="flex items-center gap-2">
+                      <Check className="h-3.5 w-3.5 text-[#C59B52] shrink-0" aria-hidden="true" />
+                      <span>Pemeriksaan kelengkapan dokumen wajib</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Check className="h-3.5 w-3.5 text-[#C59B52] shrink-0" aria-hidden="true" />
+                      <span>Pencatatan keputusan disetujui atau revisi</span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Check className="h-3.5 w-3.5 text-[#C59B52] shrink-0" aria-hidden="true" />
-                    <span>Pencatatan keputusan disetujui atau revisi</span>
-                  </div>
-                </div>
-              </article>
+                </article>
+              </div>
             </div>
 
-            {/* Clean Hairline Grid for Remaining 6 Features (left, bottom, right directions) */}
+            {/* Clean Hairline Grid for Remaining 6 Features (left, bottom, right directions + inner tilt/spotlight) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-0 border-t border-slate-200">
               {CORE_FEATURES_SECONDARY.map((feat, idx) => {
                 const Icon = feat.icon;
                 const colMode =
                   idx % 3 === 0 ? "card-left" : idx % 3 === 1 ? "card-up" : "card-right";
                 return (
-                  <article
+                  <div
                     key={feat.title}
                     data-motion={colMode}
                     data-motion-offset={((idx % 3) * 0.03).toFixed(3)}
-                    className="py-7 border-b border-slate-200 space-y-3 min-w-0 group"
+                    className="border-b border-slate-200 min-w-0"
                   >
-                    <div className="flex items-center justify-between gap-3">
-                      <span data-icon-spin className="inline-flex will-change-transform">
-                        <Icon className="h-5 w-5 text-[#1D4ED8]" aria-hidden="true" />
-                      </span>
-                      <span className="text-[11px] font-mono text-slate-400 tabular-nums">
-                        {String(idx + 3).padStart(2, "0")}
-                      </span>
-                    </div>
-                    <h3 className="text-base font-bold text-[#0B1F3A]">{feat.title}</h3>
-                    <p className="text-sm text-slate-600 leading-relaxed">{feat.description}</p>
-                  </article>
+                    <article
+                      data-cursor="card"
+                      data-tilt-max="2.4"
+                      className="gov-tilt-card h-full py-7 px-3 -mx-3 rounded-lg space-y-3 group"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <span data-icon-spin className="inline-flex will-change-transform">
+                          <Icon className="h-5 w-5 text-[#1D4ED8]" aria-hidden="true" />
+                        </span>
+                        <span className="text-[11px] font-mono text-slate-400 tabular-nums">
+                          {String(idx + 3).padStart(2, "0")}
+                        </span>
+                      </div>
+                      <h3 className="text-base font-bold text-[#0B1F3A]">{feat.title}</h3>
+                      <p className="text-sm text-slate-600 leading-relaxed">{feat.description}</p>
+                    </article>
+                  </div>
                 );
               })}
             </div>
@@ -1307,7 +1360,8 @@ export function LandingPage({ settings, onEnterLogin }: LandingPageProps) {
                     key={item.title}
                     data-motion={idx % 2 === 0 ? "scale-left" : "scale-right"}
                     data-motion-offset={(idx * 0.02).toFixed(3)}
-                    className="py-5 flex items-start gap-4 min-w-0"
+                    data-cursor="card"
+                    className="gov-spotlight-row py-5 flex items-start gap-4 min-w-0"
                   >
                     <Check
                       className="h-4.5 w-4.5 text-[#1D4ED8] shrink-0 mt-1"
@@ -1353,8 +1407,12 @@ export function LandingPage({ settings, onEnterLogin }: LandingPageProps) {
               <div
                 data-motion="card-right"
                 data-motion-offset="0.02"
-                className="lg:col-span-7 divide-y divide-slate-200 border-y border-slate-200 bg-white px-5 sm:px-7 rounded-lg min-w-0"
+                className="lg:col-span-7 min-w-0"
               >
+                <div
+                  data-tilt-max="1.2"
+                  className="gov-tilt-card divide-y divide-slate-200 border-y border-slate-200 bg-white px-5 sm:px-7 rounded-lg"
+                >
                 {FAQ_ITEMS.map((faq, idx) => {
                   const isOpen = openFaq === idx;
                   return (
@@ -1385,6 +1443,7 @@ export function LandingPage({ settings, onEnterLogin }: LandingPageProps) {
                     </div>
                   );
                 })}
+                </div>
               </div>
             </div>
           </div>
@@ -1393,19 +1452,30 @@ export function LandingPage({ settings, onEnterLogin }: LandingPageProps) {
         {/* 8. CLOSING SECTION (Navy Band with scale focus & rotating parallax frames) */}
         <section
           id="mulai"
+          data-cursor-theme="dark"
           className="relative w-full bg-[#0B1F3A] text-white overflow-hidden"
         >
           {/* Subtle rotating architectural parallax frames */}
           <div
             ref={ctaDecoLeftRef}
             aria-hidden="true"
-            className="hidden sm:block absolute -left-16 top-1/2 -mt-28 h-56 w-56 rounded-2xl border border-white/10 pointer-events-none will-change-transform"
-          />
+            className="hidden sm:block absolute -left-16 top-1/2 -mt-28 h-56 w-56 pointer-events-none will-change-transform"
+          >
+            <div
+              data-mouse-parallax="-12"
+              className="w-full h-full rounded-2xl border border-white/10 will-change-transform"
+            />
+          </div>
           <div
             ref={ctaDecoRightRef}
             aria-hidden="true"
-            className="hidden sm:block absolute -right-14 top-1/2 -mt-24 h-48 w-48 rounded-2xl border border-[#C59B52]/25 pointer-events-none will-change-transform"
-          />
+            className="hidden sm:block absolute -right-14 top-1/2 -mt-24 h-48 w-48 pointer-events-none will-change-transform"
+          >
+            <div
+              data-mouse-parallax="14"
+              className="w-full h-full rounded-2xl border border-[#C59B52]/25 will-change-transform"
+            />
+          </div>
 
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
             <div
@@ -1423,7 +1493,9 @@ export function LandingPage({ settings, onEnterLogin }: LandingPageProps) {
                 <button
                   type="button"
                   onClick={onEnterLogin}
-                  className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-7 py-3 rounded-md bg-white text-[#0B1F3A] text-sm font-bold hover:bg-slate-100 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1F3A]"
+                  data-magnetic="6"
+                  data-cursor="button"
+                  className="gov-magnetic w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-7 py-3 rounded-md bg-white text-[#0B1F3A] text-sm font-bold hover:bg-slate-100 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1F3A]"
                 >
                   <span>Masuk ke Sistem</span>
                   <ArrowRight className="h-4 w-4" />
@@ -1435,7 +1507,7 @@ export function LandingPage({ settings, onEnterLogin }: LandingPageProps) {
       </main>
 
       {/* 9. MINIMALIST FOOTER (Slide-in settling cleanly at 100% scroll) */}
-      <footer className="w-full bg-[#071529] text-slate-400 border-t border-white/10 overflow-x-clip overflow-y-hidden">
+      <footer data-cursor-theme="dark" className="w-full bg-[#071529] text-slate-400 border-t border-white/10 overflow-x-clip overflow-y-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-white/10">
             <div

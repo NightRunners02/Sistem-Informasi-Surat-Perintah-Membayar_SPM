@@ -210,5 +210,305 @@ img, svg, video, canvas {
   .gov-timeline-fill-y {
     transform: scaleY(1) !important;
   }
+
+  .gov-cursor-layer,
+  .gov-cursor-ripple {
+    display: none !important;
+  }
 }
 
+/* ----------------------------------------------------
+   PREMIUM CUSTOM CURSOR & MOUSE INTERACTION (Landing)
+   Strictly scoped to precise pointers (mouse/trackpad)
+   ---------------------------------------------------- */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .has-custom-cursor,
+  .has-custom-cursor a,
+  .has-custom-cursor button,
+  .has-custom-cursor [role="tab"],
+  .has-custom-cursor [data-cursor] {
+    cursor: none !important;
+  }
+
+  /* Keep native cursor inside form controls for comfortable typing & selection */
+  .has-custom-cursor input,
+  .has-custom-cursor textarea,
+  .has-custom-cursor select,
+  .has-custom-cursor [contenteditable="true"] {
+    cursor: auto !important;
+  }
+  .has-custom-cursor input[type="text"],
+  .has-custom-cursor input[type="email"],
+  .has-custom-cursor input[type="password"],
+  .has-custom-cursor input[type="search"],
+  .has-custom-cursor textarea {
+    cursor: text !important;
+  }
+}
+
+.gov-cursor-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+}
+
+.gov-cursor-dot,
+.gov-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform, opacity, width, height, background-color, border-color;
+  opacity: 0;
+  transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
+  transition: opacity 0.18s ease;
+}
+
+.gov-cursor-dot.is-visible,
+.gov-cursor-ring.is-visible {
+  opacity: 1;
+}
+
+.gov-cursor-dot.is-hidden-form,
+.gov-cursor-ring.is-hidden-form {
+  opacity: 0 !important;
+}
+
+.gov-cursor-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: #1d4ed8;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
+  transition:
+    opacity 0.18s ease,
+    width 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    height 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.gov-cursor-ring {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(29, 78, 216, 0.52);
+  background-color: rgba(29, 78, 216, 0.03);
+  transition:
+    opacity 0.18s ease,
+    width 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    height 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    border-width 0.2s ease,
+    box-shadow 0.22s ease;
+}
+
+/* Hover States */
+.gov-cursor-ring[data-state="button"] {
+  width: 54px;
+  height: 54px;
+  border-width: 1.5px;
+  border-color: #1d4ed8;
+  background-color: rgba(29, 78, 216, 0.11);
+  box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.07);
+}
+.gov-cursor-dot[data-state="button"] {
+  width: 6px;
+  height: 6px;
+  background-color: #0b1f3a;
+}
+
+.gov-cursor-ring[data-state="link"] {
+  width: 44px;
+  height: 44px;
+  border-width: 1.5px;
+  border-color: #0b1f3a;
+  background-color: rgba(11, 31, 58, 0.06);
+}
+.gov-cursor-dot[data-state="link"] {
+  width: 9px;
+  height: 9px;
+  background-color: #1d4ed8;
+}
+
+.gov-cursor-ring[data-state="card"] {
+  width: 48px;
+  height: 48px;
+  border-width: 1.25px;
+  border-color: rgba(29, 78, 216, 0.65);
+  background-color: rgba(29, 78, 216, 0.06);
+}
+.gov-cursor-dot[data-state="card"] {
+  width: 7px;
+  height: 7px;
+  background-color: #1d4ed8;
+}
+
+.gov-cursor-ring[data-state="visual"] {
+  width: 40px;
+  height: 40px;
+  border-width: 1.25px;
+  border-color: rgba(166, 124, 55, 0.78);
+  background-color: rgba(166, 124, 55, 0.07);
+}
+.gov-cursor-dot[data-state="visual"] {
+  width: 7px;
+  height: 7px;
+  background-color: #a67c37;
+}
+
+.gov-cursor-ring[data-state="interactive"] {
+  width: 42px;
+  height: 42px;
+  border-width: 1.5px;
+  border-color: #1d4ed8;
+  background-color: rgba(29, 78, 216, 0.08);
+}
+.gov-cursor-dot[data-state="interactive"] {
+  width: 7px;
+  height: 7px;
+  background-color: #1d4ed8;
+}
+
+/* Dark Navy Surface Adaptation for crisp contrast */
+.gov-cursor-dot[data-theme="dark"] {
+  background-color: #60a5fa;
+  box-shadow: 0 0 0 1px rgba(11, 31, 58, 0.5);
+}
+.gov-cursor-ring[data-theme="dark"] {
+  border-color: rgba(197, 155, 82, 0.78);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+.gov-cursor-ring[data-theme="dark"][data-state="button"] {
+  border-color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 0 0 4px rgba(197, 155, 82, 0.14);
+}
+.gov-cursor-dot[data-theme="dark"][data-state="button"] {
+  background-color: #c59b52;
+}
+.gov-cursor-ring[data-theme="dark"][data-state="link"] {
+  border-color: #60a5fa;
+  background-color: rgba(96, 165, 250, 0.14);
+}
+.gov-cursor-ring[data-theme="dark"][data-state="card"] {
+  border-color: rgba(197, 155, 82, 0.85);
+  background-color: rgba(197, 155, 82, 0.12);
+}
+
+/* Pressed state feedback */
+.gov-cursor-ring.is-pressed {
+  border-width: 2px;
+}
+
+/* Click Ripple Effect */
+@keyframes govCursorRipple {
+  0% {
+    opacity: 0.75;
+    transform: translate3d(-50%, -50%, 0) scale(0.32);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(2.15);
+  }
+}
+
+.gov-cursor-ripple {
+  position: fixed;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 1.5px solid #1d4ed8;
+  background-color: rgba(29, 78, 216, 0.09);
+  pointer-events: none;
+  z-index: 9998;
+  will-change: transform, opacity;
+  animation: govCursorRipple 0.44s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.gov-cursor-ripple[data-theme="dark"] {
+  border-color: #c59b52;
+  background-color: rgba(197, 155, 82, 0.14);
+}
+
+/* 3D Tilt & Cursor-Tracking Spotlight Surfaces */
+.gov-tilt-card {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+  --spot-x: 50%;
+  --spot-y: 50%;
+  --spot-alpha: 0;
+}
+
+.gov-tilt-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--spot-alpha);
+  background: radial-gradient(
+    280px circle at var(--spot-x) var(--spot-y),
+    rgba(29, 78, 216, 0.085),
+    transparent 70%
+  );
+  transition: opacity 0.24s ease;
+  z-index: 1;
+}
+
+.gov-tilt-card[data-cursor-theme="dark"]::before {
+  background: radial-gradient(
+    300px circle at var(--spot-x) var(--spot-y),
+    rgba(197, 155, 82, 0.15),
+    transparent 70%
+  );
+}
+
+.gov-tilt-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Subtle hairline hover highlight for advantage rows */
+.gov-spotlight-row {
+  position: relative;
+  --spot-x: 50%;
+  --spot-y: 50%;
+  --spot-alpha: 0;
+}
+
+.gov-spotlight-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 -12px;
+  border-radius: 8px;
+  pointer-events: none;
+  opacity: var(--spot-alpha);
+  background: radial-gradient(
+    260px circle at var(--spot-x) var(--spot-y),
+    rgba(29, 78, 216, 0.06),
+    transparent 72%
+  );
+  transition: opacity 0.22s ease;
+}
+
+.gov-magnetic {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gov-tilt-card,
+  .gov-magnetic,
+  [data-mouse-parallax] {
+    transform: none !important;
+  }
+  .gov-tilt-card::before,
+  .gov-spotlight-row::before {
+    display: none !important;
+  }
+}
