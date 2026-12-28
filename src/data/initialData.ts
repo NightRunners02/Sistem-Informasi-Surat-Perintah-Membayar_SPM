@@ -420,7 +420,8 @@ export const INITIAL_NOTIFICATIONS: Notification[] = [
     title: "SPM Disetujui PPK",
     message: "SPM nomor 00012/SPM/LS-BJ/1.03.0/2026 (Dinas PUPR) disetujui PPK dan dialihkan ke BUD BPKAD.",
     read: true,
-    type: "success"
+    type: "success",
+    role_target: UserRole.BUD
   },
   {
     id: "N-03",
@@ -433,6 +434,16 @@ export const INITIAL_NOTIFICATIONS: Notification[] = [
     role_target: UserRole.BENDAHARA
   }
 ];
+
+function safeParseStorage<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
 
 // Helper to interact with state (localstorage fallback)
 export const getStoredData = () => {
@@ -452,18 +463,18 @@ export const getStoredData = () => {
     };
   }
 
-  const skpds = localStorage.getItem("spm_skpds") ? JSON.parse(localStorage.getItem("spm_skpds")!) : INITIAL_SKPD;
-  const users = localStorage.getItem("spm_users") ? JSON.parse(localStorage.getItem("spm_users")!) : INITIAL_USERS;
-  const pejabats = localStorage.getItem("spm_pejabats") ? JSON.parse(localStorage.getItem("spm_pejabats")!) : INITIAL_PEJABAT;
-  const settings = localStorage.getItem("spm_settings") ? JSON.parse(localStorage.getItem("spm_settings")!) : INITIAL_SETTINGS;
-  const spms = localStorage.getItem("spm_spms") ? JSON.parse(localStorage.getItem("spm_spms")!) : INITIAL_SPM;
-  const audits = localStorage.getItem("spm_audits") ? JSON.parse(localStorage.getItem("spm_audits")!) : INITIAL_AUDIT;
-  const notifications = localStorage.getItem("spm_notifications") ? JSON.parse(localStorage.getItem("spm_notifications")!) : INITIAL_NOTIFICATIONS;
-  
-  const kategoriSpms = localStorage.getItem("spm_kategori_spms") ? JSON.parse(localStorage.getItem("spm_kategori_spms")!) : INITIAL_KATEGORI_SPM;
-  const sumberDanas = localStorage.getItem("spm_sumber_danas") ? JSON.parse(localStorage.getItem("spm_sumber_danas")!) : INITIAL_SUMBER_DANA;
-  const jenisDokumens = localStorage.getItem("spm_jenis_dokumens") ? JSON.parse(localStorage.getItem("spm_jenis_dokumens")!) : INITIAL_JENIS_DOKUMEN;
-  const bankPencairans = localStorage.getItem("spm_bank_pencairans") ? JSON.parse(localStorage.getItem("spm_bank_pencairans")!) : INITIAL_BANK_PENCAIRAN;
+  const skpds = safeParseStorage("spm_skpds", INITIAL_SKPD);
+  const users = safeParseStorage("spm_users", INITIAL_USERS);
+  const pejabats = safeParseStorage("spm_pejabats", INITIAL_PEJABAT);
+  const settings = safeParseStorage("spm_settings", INITIAL_SETTINGS);
+  const spms = safeParseStorage("spm_spms", INITIAL_SPM);
+  const audits = safeParseStorage("spm_audits", INITIAL_AUDIT);
+  const notifications = safeParseStorage("spm_notifications", INITIAL_NOTIFICATIONS);
+
+  const kategoriSpms = safeParseStorage("spm_kategori_spms", INITIAL_KATEGORI_SPM);
+  const sumberDanas = safeParseStorage("spm_sumber_danas", INITIAL_SUMBER_DANA);
+  const jenisDokumens = safeParseStorage("spm_jenis_dokumens", INITIAL_JENIS_DOKUMEN);
+  const bankPencairans = safeParseStorage("spm_bank_pencairans", INITIAL_BANK_PENCAIRAN);
 
   // Sync to localstorage so it has a starting point
   if (!localStorage.getItem("spm_skpds")) {

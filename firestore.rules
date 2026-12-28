@@ -1,0 +1,518 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------------------------------------------------------
+    // Global Hardened Helper Primitives
+    // ---------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'funxyle@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function hasAppUserDoc() {
+      return isVerified() && exists(/databases/$(database)/documents/app_users/$(request.auth.uid));
+    }
+
+    function currentAppUser() {
+      return get(/databases/$(database)/documents/app_users/$(request.auth.uid)).data;
+    }
+
+    function isActiveUser() {
+      return isAdmin() || (hasAppUserDoc() && currentAppUser().is_active == true);
+    }
+
+    function userRole() {
+      return isAdmin() ? 'ADMIN' : (hasAppUserDoc() ? currentAppUser().role_id : '');
+    }
+
+    function userSkpd() {
+      return isAdmin() ? 'ALL' : (hasAppUserDoc() ? currentAppUser().skpd_id : '');
+    }
+
+    function isBUD() {
+      return isActiveUser() && userRole() == 'BUD';
+    }
+
+    function isPPK() {
+      return isActiveUser() && userRole() == 'PPK';
+    }
+
+    function isBendahara() {
+      return isActiveUser() && userRole() == 'BENDAHARA';
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalNumber(data, field) {
+      return !(field in data) || (data[field] is number && data[field] >= 0);
+    }
+
+    function isOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    function canAccessNotification(data) {
+      return isAdmin() || (
+        (!('role_target' in data) || data.role_target == userRole())
+        && (!('skpd_id' in data) || isBUD() || data.skpd_id == userSkpd())
+      );
+    }
+
+    // ---------------------------------------------------------
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // ---------------------------------------------------------
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['email', 'assignedAt'])
+        && data.keys().hasOnly(['email', 'assignedAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.assignedAt == request.time;
+    }
+
+    function isValidMetaSeed(data) {
+      return data.keys().hasAll(['initialized', 'initializedBy', 'initializedAt'])
+        && data.keys().hasOnly(['initialized', 'initializedBy', 'initializedAt'])
+        && data.initialized is bool
+        && data.initializedBy is string && isValidId(data.initializedBy) && data.initializedBy == request.auth.uid
+        && data.initializedAt == request.time;
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll(['nama_aplikasi', 'tahun_anggaran', 'pemerintah_daerah', 'maintenance_mode', 'updatedAt'])
+        && data.keys().hasOnly([
+          'nama_aplikasi', 'tahun_anggaran', 'pemerintah_daerah', 'logo_url', 'maintenance_mode',
+          'login_layout', 'login_effect', 'login_animations_enabled', 'login_background_url',
+          'theme_color_primary', 'theme_color_secondary', 'theme_color_sidebar',
+          'theme_color_header', 'theme_color_login_btn', 'updatedAt'
+        ])
+        && data.nama_aplikasi is string && data.nama_aplikasi.size() >= 1 && data.nama_aplikasi.size() <= 80
+        && data.tahun_anggaran is int && data.tahun_anggaran >= 2000 && data.tahun_anggaran <= 2100
+        && data.pemerintah_daerah is string && data.pemerintah_daerah.size() >= 1 && data.pemerintah_daerah.size() <= 140
+        && isOptionalString(data, 'logo_url', 12000)
+        && data.maintenance_mode is bool
+        && (!('login_layout' in data) || data.login_layout in ['hero_card', 'split_panel', 'glassmorphism', 'modern_government', 'enterprise', 'minimal'])
+        && (!('login_effect' in data) || data.login_effect in ['rain', 'snow', 'particles', 'floating', 'gradient', 'none'])
+        && isOptionalBool(data, 'login_animations_enabled')
+        && isOptionalString(data, 'login_background_url', 12000)
+        && isOptionalString(data, 'theme_color_primary', 20)
+        && isOptionalString(data, 'theme_color_secondary', 20)
+        && isOptionalString(data, 'theme_color_sidebar', 20)
+        && isOptionalString(data, 'theme_color_header', 20)
+        && isOptionalString(data, 'theme_color_login_btn', 20)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidSKPD(data) {
+      return data.keys().hasAll(['id', 'kode_skpd', 'nama_skpd', 'alamat', 'telepon', 'email', 'pimpinan', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'kode_skpd', 'nama_skpd', 'alamat', 'telepon', 'email', 'pimpinan', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.kode_skpd is string && data.kode_skpd.size() >= 1 && data.kode_skpd.size() <= 64
+        && data.nama_skpd is string && data.nama_skpd.size() >= 1 && data.nama_skpd.size() <= 180
+        && data.alamat is string && data.alamat.size() <= 300
+        && data.telepon is string && data.telepon.size() <= 50
+        && data.email is string && data.email.size() <= 160
+        && data.pimpinan is string && data.pimpinan.size() <= 140
+        && data.status in ['Aktif', 'Non-Aktif']
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAppUser(data) {
+      return data.keys().hasAll(['id', 'username', 'nama_lengkap', 'role_id', 'skpd_id', 'is_active', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'authUid', 'username', 'nama_lengkap', 'role_id', 'skpd_id', 'foto', 'last_login', 'is_active', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && (!('authUid' in data) || isValidId(data.authUid))
+        && data.username is string && data.username.size() >= 1 && data.username.size() <= 64
+        && data.nama_lengkap is string && data.nama_lengkap.size() >= 1 && data.nama_lengkap.size() <= 160
+        && data.role_id in ['ADMIN', 'BUD', 'PPK', 'BENDAHARA']
+        && isValidId(data.skpd_id)
+        && isOptionalString(data, 'foto', 600)
+        && isOptionalString(data, 'last_login', 40)
+        && data.is_active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAppUserPrivate(data) {
+      return data.keys().hasAll(['ownerUid', 'email', 'no_hp', 'updatedAt'])
+        && data.keys().hasOnly(['ownerUid', 'email', 'no_hp', 'updatedAt'])
+        && isValidId(data.ownerUid)
+        && data.email is string && data.email.size() <= 160
+        && data.no_hp is string && data.no_hp.size() <= 40
+        && data.updatedAt == request.time;
+    }
+
+    function isValidPejabat(data) {
+      return data.keys().hasAll(['id', 'nama', 'nip', 'jabatan', 'skpd_id', 'is_aktif', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'nama', 'nip', 'jabatan', 'skpd_id', 'is_aktif', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.nama is string && data.nama.size() >= 1 && data.nama.size() <= 160
+        && data.nip is string && data.nip.size() >= 1 && data.nip.size() <= 40
+        && data.jabatan is string && data.jabatan.size() >= 1 && data.jabatan.size() <= 160
+        && isValidId(data.skpd_id)
+        && data.is_aktif is bool
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidKategoriSPM(data) {
+      return data.keys().hasAll(['id', 'kode_kategori', 'nama_kategori', 'status', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'kode_kategori', 'nama_kategori', 'deskripsi', 'status', 'updatedAt'])
+        && isValidId(data.id)
+        && data.kode_kategori is string && data.kode_kategori.size() >= 1 && data.kode_kategori.size() <= 40
+        && data.nama_kategori is string && data.nama_kategori.size() >= 1 && data.nama_kategori.size() <= 120
+        && isOptionalString(data, 'deskripsi', 300)
+        && data.status in ['Aktif', 'Non-Aktif']
+        && data.updatedAt == request.time;
+    }
+
+    function isValidSumberDana(data) {
+      return data.keys().hasAll(['id', 'kode_sumber', 'nama_sumber', 'status', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'kode_sumber', 'nama_sumber', 'deskripsi', 'status', 'updatedAt'])
+        && isValidId(data.id)
+        && data.kode_sumber is string && data.kode_sumber.size() >= 1 && data.kode_sumber.size() <= 40
+        && data.nama_sumber is string && data.nama_sumber.size() >= 1 && data.nama_sumber.size() <= 140
+        && isOptionalString(data, 'deskripsi', 300)
+        && data.status in ['Aktif', 'Non-Aktif']
+        && data.updatedAt == request.time;
+    }
+
+    function isValidJenisDokumen(data) {
+      return data.keys().hasAll(['id', 'kode_dokumen', 'nama_dokumen', 'required', 'status', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'kode_dokumen', 'nama_dokumen', 'deskripsi', 'required', 'status', 'updatedAt'])
+        && isValidId(data.id)
+        && data.kode_dokumen is string && data.kode_dokumen.size() >= 1 && data.kode_dokumen.size() <= 40
+        && data.nama_dokumen is string && data.nama_dokumen.size() >= 1 && data.nama_dokumen.size() <= 160
+        && isOptionalString(data, 'deskripsi', 300)
+        && data.required is bool
+        && data.status in ['Aktif', 'Non-Aktif']
+        && data.updatedAt == request.time;
+    }
+
+    function isValidBankPencairan(data) {
+      return data.keys().hasAll(['id', 'nama_bank', 'kode_bank', 'jenis_bank', 'status', 'tanggal_dibuat', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'nama_bank', 'kode_bank', 'jenis_bank', 'status', 'tanggal_dibuat', 'keterangan', 'updatedAt'])
+        && isValidId(data.id)
+        && data.nama_bank is string && data.nama_bank.size() >= 1 && data.nama_bank.size() <= 140
+        && data.kode_bank is string && data.kode_bank.size() >= 1 && data.kode_bank.size() <= 20
+        && data.jenis_bank is string && data.jenis_bank.size() >= 1 && data.jenis_bank.size() <= 100
+        && data.status in ['Aktif', 'Non-Aktif']
+        && data.tanggal_dibuat is string && data.tanggal_dibuat.size() <= 30
+        && isOptionalString(data, 'keterangan', 300)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidSPM(data) {
+      return data.keys().hasAll([
+          'id', 'nomor_spm', 'tanggal_spm', 'skpd_id', 'kategori', 'sumber_dana',
+          'nominal', 'potongan', 'netto', 'penerima', 'rekening_penerima', 'bank',
+          'uraian', 'status', 'dokumen', 'histori', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'nomor_spm', 'tanggal_spm', 'skpd_id', 'kategori', 'sumber_dana',
+          'nominal', 'potongan', 'netto', 'penerima', 'rekening_penerima', 'bank',
+          'uraian', 'status', 'dokumen', 'histori', 'nomor_sp2d', 'tanggal_sp2d',
+          'file_sp2d', 'nominal_cair', 'is_deleted', 'deleted_at',
+          'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.nomor_spm is string && data.nomor_spm.size() >= 1 && data.nomor_spm.size() <= 100
+        && data.tanggal_spm is string && data.tanggal_spm.size() >= 1 && data.tanggal_spm.size() <= 30
+        && isValidId(data.skpd_id)
+        && data.kategori is string && data.kategori.size() >= 1 && data.kategori.size() <= 100
+        && data.sumber_dana is string && data.sumber_dana.size() >= 1 && data.sumber_dana.size() <= 100
+        && data.nominal is number && data.nominal >= 0
+        && data.potongan is number && data.potongan >= 0
+        && data.netto is number && data.netto >= 0
+        && data.penerima is string && data.penerima.size() >= 1 && data.penerima.size() <= 200
+        && data.rekening_penerima is string && data.rekening_penerima.size() >= 1 && data.rekening_penerima.size() <= 80
+        && data.bank is string && data.bank.size() >= 1 && data.bank.size() <= 120
+        && data.uraian is string && data.uraian.size() <= 1000
+        && data.status in [
+          'Draft', 'Menunggu Upload', 'Menunggu Verifikasi PPK', 'Disetujui PPK',
+          'Menunggu Verifikasi BUD', 'Diterima BUD', 'SP2D Terbit', 'Selesai',
+          'Revisi PPK', 'Ditolak BUD'
+        ]
+        && data.dokumen is list && data.dokumen.size() <= 25
+        && (data.dokumen.size() == 0 || data.dokumen[0] is map)
+        && data.histori is list && data.histori.size() <= 60
+        && (data.histori.size() == 0 || data.histori[0] is map)
+        && isOptionalString(data, 'nomor_sp2d', 100)
+        && isOptionalString(data, 'tanggal_sp2d', 30)
+        && isOptionalString(data, 'file_sp2d', 200)
+        && isOptionalNumber(data, 'nominal_cair')
+        && isOptionalBool(data, 'is_deleted')
+        && isOptionalString(data, 'deleted_at', 40)
+        && isValidId(data.ownerUid)
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAudit(data) {
+      return data.keys().hasAll(['id', 'timestamp', 'user_id', 'user_nama', 'role_nama', 'action', 'details', 'actorUid', 'createdAt'])
+        && data.keys().hasOnly(['id', 'timestamp', 'user_id', 'user_nama', 'role_nama', 'action', 'details', 'actorUid', 'createdAt'])
+        && isValidId(data.id)
+        && data.timestamp is string && data.timestamp.size() >= 1 && data.timestamp.size() <= 40
+        && data.user_id is string && data.user_id.size() >= 1 && data.user_id.size() <= 128
+        && data.user_nama is string && data.user_nama.size() >= 1 && data.user_nama.size() <= 160
+        && data.role_nama is string && data.role_nama.size() >= 1 && data.role_nama.size() <= 60
+        && data.action in [
+          'Login', 'Logout', 'Tambah Data', 'Edit Data', 'Hapus Data',
+          'Upload File', 'Download File', 'Approval', 'Revisi/Penolakan'
+        ]
+        && data.details is string && data.details.size() >= 1 && data.details.size() <= 600
+        && isValidId(data.actorUid) && data.actorUid == request.auth.uid
+        && data.createdAt == request.time;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['id', 'timestamp', 'title', 'message', 'read', 'type', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'timestamp', 'title', 'message', 'read', 'type', 'skpd_id', 'role_target', 'createdBy', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.timestamp is string && data.timestamp.size() >= 1 && data.timestamp.size() <= 40
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 500
+        && data.read is bool
+        && data.type in ['info', 'success', 'warning', 'error']
+        && (!('skpd_id' in data) || isValidId(data.skpd_id))
+        && (!('role_target' in data) || data.role_target in ['ADMIN', 'BUD', 'PPK', 'BENDAHARA'])
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    // ---------------------------------------------------------
+    // Collection Rules
+    // ---------------------------------------------------------
+
+    // 1. Trusted Admin Registry
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isVerified() && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(adminId) && isAdmin() && isValidAdminRecord(incoming());
+      allow update: if isValidId(adminId) && isAdmin() && isValidAdminRecord(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'assignedAt']);
+      allow delete: if isValidId(adminId) && isBootstrappedAdmin();
+    }
+
+    // 2. Seed Sentinel Metadata
+    match /meta/{metaId} {
+      allow get: if isValidId(metaId) && isVerified();
+      allow list: if isAdmin();
+      allow create, update: if isValidId(metaId) && isAdmin() && isValidMetaSeed(incoming());
+      allow delete: if false;
+    }
+
+    // 3. System Settings (public read for landing/login branding, admin write)
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'system';
+      allow list: if false;
+      allow create: if isValidId(settingId) && settingId == 'system' && isAdmin() && isValidSettings(incoming());
+      allow update: if isValidId(settingId) && settingId == 'system' && isAdmin() && isValidSettings(incoming());
+      allow delete: if false;
+    }
+
+    // 4. Master SKPD
+    match /skpds/{skpdId} {
+      allow get: if isValidId(skpdId) && isActiveUser();
+      allow list: if isActiveUser() && (isAdmin() || isBUD() || existing().status == 'Aktif' || existing().id == userSkpd());
+      allow create: if isValidId(skpdId) && isAdmin() && isValidSKPD(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(skpdId) && isAdmin() && isValidSKPD(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['kode_skpd', 'nama_skpd', 'alamat', 'telepon', 'email', 'pimpinan', 'status', 'updatedAt']);
+      allow delete: if isValidId(skpdId) && isAdmin();
+    }
+
+    // 5. App Users (Non-PII directory) + Isolated Private PII subcollection
+    match /app_users/{userId} {
+      allow get: if isValidId(userId) && isVerified() && (request.auth.uid == userId || isAdmin() || isBUD());
+      allow list: if isAdmin() || (isActiveUser() && existing().is_active == true && (isBUD() || existing().skpd_id == userSkpd()));
+      allow create: if isValidId(userId) && isVerified() && isValidAppUser(incoming())
+        && incoming().createdAt == request.time
+        && (
+          isAdmin() || (
+            request.auth.uid == userId
+            && incoming().id == userId
+            && incoming().authUid == request.auth.uid
+            && incoming().role_id == 'BENDAHARA'
+            && incoming().is_active == false
+          )
+        );
+      allow update: if isValidId(userId) && isVerified() && isValidAppUser(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'authUid', 'username', 'nama_lengkap', 'role_id', 'skpd_id', 'foto', 'last_login', 'is_active', 'updatedAt'
+          ])) ||
+          (request.auth.uid == userId && incoming().diff(existing()).affectedKeys().hasOnly(['last_login', 'foto', 'updatedAt']))
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      match /private/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && isVerified() && (request.auth.uid == userId || isAdmin());
+        allow list: if isValidId(userId) && isVerified() && (request.auth.uid == userId || isAdmin());
+        allow create: if isValidId(userId) && isValidId(docId) && isVerified()
+          && (request.auth.uid == userId || isAdmin())
+          && isValidAppUserPrivate(incoming())
+          && (isAdmin() || incoming().ownerUid == request.auth.uid);
+        allow update: if isValidId(userId) && isValidId(docId) && isVerified()
+          && (request.auth.uid == userId || isAdmin())
+          && isValidAppUserPrivate(incoming())
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'no_hp', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(docId) && isAdmin();
+      }
+    }
+
+    // 6. Master Pejabat
+    match /pejabats/{pejabatId} {
+      allow get: if isValidId(pejabatId) && isActiveUser();
+      allow list: if isActiveUser() && (isAdmin() || isBUD() || existing().skpd_id == userSkpd());
+      allow create: if isValidId(pejabatId) && isAdmin() && isValidPejabat(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(pejabatId) && isAdmin() && isValidPejabat(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['nama', 'nip', 'jabatan', 'skpd_id', 'is_aktif', 'updatedAt']);
+      allow delete: if isValidId(pejabatId) && isAdmin();
+    }
+
+    // 7. Master Kategori SPM
+    match /kategori_spms/{kategoriId} {
+      allow get: if isValidId(kategoriId) && isActiveUser();
+      allow list: if isActiveUser() && (isAdmin() || existing().status == 'Aktif');
+      allow create: if isValidId(kategoriId) && isAdmin() && isValidKategoriSPM(incoming());
+      allow update: if isValidId(kategoriId) && isAdmin() && isValidKategoriSPM(incoming())
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly(['kode_kategori', 'nama_kategori', 'deskripsi', 'status', 'updatedAt']);
+      allow delete: if isValidId(kategoriId) && isAdmin();
+    }
+
+    // 8. Master Sumber Pembiayaan
+    match /sumber_danas/{sumberId} {
+      allow get: if isValidId(sumberId) && isActiveUser();
+      allow list: if isActiveUser() && (isAdmin() || existing().status == 'Aktif');
+      allow create: if isValidId(sumberId) && isAdmin() && isValidSumberDana(incoming());
+      allow update: if isValidId(sumberId) && isAdmin() && isValidSumberDana(incoming())
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly(['kode_sumber', 'nama_sumber', 'deskripsi', 'status', 'updatedAt']);
+      allow delete: if isValidId(sumberId) && isAdmin();
+    }
+
+    // 9. Master Jenis Dokumen
+    match /jenis_dokumens/{jenisId} {
+      allow get: if isValidId(jenisId) && isActiveUser();
+      allow list: if isActiveUser() && (isAdmin() || existing().status == 'Aktif');
+      allow create: if isValidId(jenisId) && isAdmin() && isValidJenisDokumen(incoming());
+      allow update: if isValidId(jenisId) && isAdmin() && isValidJenisDokumen(incoming())
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly(['kode_dokumen', 'nama_dokumen', 'deskripsi', 'required', 'status', 'updatedAt']);
+      allow delete: if isValidId(jenisId) && isAdmin();
+    }
+
+    // 10. Master Bank Pencairan
+    match /bank_pencairans/{bankId} {
+      allow get: if isValidId(bankId) && isActiveUser();
+      allow list: if isActiveUser() && (isAdmin() || existing().status == 'Aktif');
+      allow create: if isValidId(bankId) && isAdmin() && isValidBankPencairan(incoming());
+      allow update: if isValidId(bankId) && isAdmin() && isValidBankPencairan(incoming())
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly(['nama_bank', 'kode_bank', 'jenis_bank', 'status', 'tanggal_dibuat', 'keterangan', 'updatedAt']);
+      allow delete: if isValidId(bankId) && isAdmin();
+    }
+
+    // 11. SPM & SP2D Transactions (Role-scoped, Terminal-locked, Atomic SKPD sync)
+    match /spms/{spmId} {
+      allow get: if isValidId(spmId) && isActiveUser() && (isAdmin() || isBUD() || existing().skpd_id == userSkpd());
+      allow list: if isActiveUser() && (isAdmin() || isBUD() || existing().skpd_id == userSkpd());
+      allow create: if isValidId(spmId) && isActiveUser() && isValidSPM(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/skpds/$(incoming().skpd_id))
+        && (isAdmin() || (isBendahara() && incoming().skpd_id == userSkpd()));
+      allow update: if isValidId(spmId) && isActiveUser() && isValidSPM(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && (
+          isAdmin() || (
+            existing().status != 'Selesai' && (
+              (isBendahara() && existing().skpd_id == userSkpd() && incoming().skpd_id == existing().skpd_id
+                && incoming().diff(existing()).affectedKeys().hasOnly([
+                  'nomor_spm', 'tanggal_spm', 'kategori', 'sumber_dana', 'nominal', 'potongan', 'netto',
+                  'penerima', 'rekening_penerima', 'bank', 'uraian', 'status', 'dokumen', 'histori',
+                  'is_deleted', 'deleted_at', 'updatedAt'
+                ])) ||
+              (isPPK() && existing().skpd_id == userSkpd() && incoming().skpd_id == existing().skpd_id
+                && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'dokumen', 'histori', 'updatedAt'])) ||
+              (isBUD()
+                && incoming().diff(existing()).affectedKeys().hasOnly([
+                  'status', 'dokumen', 'histori', 'nomor_sp2d', 'tanggal_sp2d', 'file_sp2d', 'nominal_cair', 'updatedAt'
+                ]))
+            )
+          )
+        );
+      allow delete: if isValidId(spmId) && isAdmin();
+    }
+
+    // 12. Audit Trail (Append-only immutable forensic log)
+    match /audits/{auditId} {
+      allow get: if isValidId(auditId) && isActiveUser() && (isAdmin() || isBUD());
+      allow list: if isActiveUser() && (isAdmin() || isBUD());
+      allow create: if isValidId(auditId) && isActiveUser() && isValidAudit(incoming());
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // 13. Notifications (Scoped by role and SKPD)
+    match /notifications/{notifId} {
+      allow get: if isValidId(notifId) && isActiveUser() && canAccessNotification(existing());
+      allow list: if isActiveUser() && canAccessNotification(existing());
+      allow create: if isValidId(notifId) && isActiveUser() && isValidNotification(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(notifId) && isActiveUser() && canAccessNotification(existing())
+        && isValidNotification(incoming())
+        && incoming().id == existing().id
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['read', 'updatedAt']);
+      allow delete: if isValidId(notifId) && isAdmin();
+    }
+  }
+}

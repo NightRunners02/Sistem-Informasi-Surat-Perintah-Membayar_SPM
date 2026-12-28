@@ -3,7 +3,31 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { onAuthStateChanged, signOut, User as FirebaseUser } from "firebase/auth";
+import { collection, onSnapshot, query, where, limit } from "firebase/firestore";
+import { auth, db, handleFirestoreError, OperationType } from "./lib/firebase";
+import {
+  fetchPublicSettings,
+  ensureAuthUserProfile,
+  checkSeedStatus,
+  seedInitialFirestoreDatabase,
+  loadAllFirestoreData,
+  syncSettingsToFirestore,
+  syncAuditAppend,
+  syncCollectionDiff,
+  syncUserPrivateContact,
+  syncNotificationCreate,
+  syncNotificationReadState,
+  toSkpdPayload,
+  toPejabatPayload,
+  toKategoriPayload,
+  toSumberPayload,
+  toJenisDokumenPayload,
+  toBankPayload,
+  toAppUserPublicPayload,
+  toSpmPayload,
+} from "./lib/firestoreDb";
 import { getStoredData, saveStoredData } from "./data/initialData";
 import { SKPD, User, UserRole, SPM, SPMStatus, AuditTrail, Notification, Pejabat, SystemSettings, KategoriSpmItem, SumberPembiayaanItem, JenisDokumenItem, BankPencairanItem } from "./types";
 import { RoleSwitcher } from "./components/RoleSwitcher";
@@ -17,7 +41,7 @@ import { LaporanView } from "./components/LaporanView";
 import { Login } from "./components/Login";
 import { LandingPage } from "./components/LandingPage";
 
-import { LayoutDashboard, FileText, Landmark, ShieldCheck, FileBarChart, Bell, LogOut, Menu, X, LandmarkIcon } from "lucide-react";
+import { LayoutDashboard, FileText, Landmark, ShieldCheck, FileBarChart, Bell, LogOut, Menu, X, LandmarkIcon, Database, Loader2, AlertTriangle } from "lucide-react";
 
 type ActiveView = "dashboard" | "spm_list" | "spm_form" | "spm_detail" | "master_data" | "audit_trail" | "laporan";
 
@@ -64,7 +88,20 @@ export default function App() {
   // Notifications
   const [showNotificationDropdown, setShowNotificationDropdown] = useState(false);
 
-  // Load persistent database on mount
+  // Firebase Auth & Firestore Live Sync State
+  const [fbUser, setFbUser] = useState<FirebaseUser | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [isCloudConnected, setIsCloudConnected] = useState(false);
+  const [isCloudAdmin, setIsCloudAdmin] = useState(false);
+  const [needsFirestoreSeed, setNeedsFirestoreSeed] = useState(false);
+  const [isSeedingDb, setIsSeedingDb] = useState(false);
+  const [seedMessage, setSeedMessage] = useState("");
+  const [cloudSyncError, setCloudSyncError] = useState("");
+  const createdAtCacheRef = useRef<Record<string, Record<string, unknown>>>({});
+  const hydratingSessionRef = useRef<{ uid: string; promise: Promise<{ ok: boolean; message?: string }> } | null>(null);
+  const hydratedUidRef = useRef<string | null>(null);
+
+  // Load initial local defaults + fetch public Firestore settings on boot
   useEffect(() => {
     const data = getStoredData();
     setSkpds(data.skpds);
@@ -78,7 +115,229 @@ export default function App() {
     setSumberDanas(data.sumberDanas || []);
     setJenisDokumens(data.jenisDokumens || []);
     setBankPencairans(data.bankPencairans || []);
+
+    let cancelled = false;
+    void fetchPublicSettings().then((remoteSettings) => {
+      if (!cancelled && remoteSettings) {
+        setSettings(remoteSettings);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  const formatCloudError = (err: unknown): string => {
+    const raw = err instanceof Error ? err.message : String(err);
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.error === "string") {
+        if (parsed.error.includes("Quota exceeded")) {
+          return "Kuota harian Firestore tercapai. Silakan coba kembali besok.";
+        }
+        return `Sinkronisasi Firestore gagal (${parsed.operationType || "akses"} ${parsed.path || ""}): ${parsed.error}`;
+      }
+    } catch {
+      // Fallback to raw message
+    }
+    return raw || "Terjadi gangguan koneksi Cloud Firestore.";
+  };
+
+  // Deduplicated Firebase Auth -> Cloud Firestore session hydrator
+  const hydrateCloudSession = async (
+    user: FirebaseUser,
+    options?: { recordLoginAudit?: boolean; navigateToDashboard?: boolean }
+  ): Promise<{ ok: boolean; message?: string }> => {
+    if (hydratingSessionRef.current?.uid === user.uid) {
+      return hydratingSessionRef.current.promise;
+    }
+
+    const task = (async (): Promise<{ ok: boolean; message?: string }> => {
+      try {
+        const { profile, isAdmin } = await ensureAuthUserProfile(user);
+        if (!profile.is_active && !isAdmin) {
+          await signOut(auth).catch(() => {});
+          hydratedUidRef.current = null;
+          setFbUser(null);
+          setIsCloudConnected(false);
+          setIsCloudAdmin(false);
+          setNeedsFirestoreSeed(false);
+          setIsLoggedIn(false);
+          setCurrentUser(null);
+          return {
+            ok: false,
+            message: "Akun Google Anda telah terdaftar dan menunggu aktivasi oleh Administrator BPKAD.",
+          };
+        }
+
+        const seeded = await checkSeedStatus();
+        setFbUser(user);
+        setIsCloudAdmin(isAdmin);
+        setNeedsFirestoreSeed(isAdmin && !seeded);
+        setCloudSyncError("");
+
+        if (seeded) {
+          const snap = await loadAllFirestoreData(profile);
+          createdAtCacheRef.current = snap.createdAtMap;
+          if (snap.settings) setSettings(snap.settings);
+          setSkpds(snap.skpds);
+          setUsers(snap.users.length > 0 ? snap.users : [profile]);
+          setPejabats(snap.pejabats);
+          setKategoriSpms(snap.kategoriSpms);
+          setSumberDanas(snap.sumberDanas);
+          setJenisDokumens(snap.jenisDokumens);
+          setBankPencairans(snap.bankPencairans);
+          setSpms(snap.spms);
+          setAudits(snap.audits);
+          setNotifications(snap.notifications);
+
+          if (options?.recordLoginAudit) {
+            void syncAuditAppend(
+              {
+                id: `A-LOG-${Date.now()}`,
+                timestamp: new Date().toISOString().replace("T", " ").slice(0, 19),
+                user_id: profile.id,
+                user_nama: profile.nama_lengkap,
+                role_nama: profile.role_id,
+                action: "Login",
+                details: "Masuk menggunakan autentikasi Google Firebase.",
+              },
+              user.uid
+            ).catch((err) => setCloudSyncError(formatCloudError(err)));
+          }
+        }
+
+        hydratedUidRef.current = user.uid;
+        setCurrentUser(profile);
+        setIsCloudConnected(true);
+        setIsLoggedIn(true);
+        setShowLoginPage(false);
+        if (options?.navigateToDashboard) {
+          setActiveView("dashboard");
+        }
+        return { ok: true };
+      } catch (err) {
+        const msg = formatCloudError(err);
+        console.error("Failed hydrating Firestore session:", err);
+        setCloudSyncError(msg);
+        return { ok: false, message: msg };
+      } finally {
+        if (hydratingSessionRef.current?.uid === user.uid) {
+          hydratingSessionRef.current = null;
+        }
+      }
+    })();
+
+    hydratingSessionRef.current = { uid: user.uid, promise: task };
+    return task;
+  };
+
+  // Track Firebase Auth state readiness
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (user) => {
+      setFbUser(user);
+      setAuthReady(true);
+      if (!user) {
+        hydratedUidRef.current = null;
+        return;
+      }
+      if (hydratedUidRef.current === user.uid) {
+        return;
+      }
+      void hydrateCloudSession(user);
+    });
+    return () => unsub();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Real-time bounded Firestore listeners when authenticated in cloud mode
+  const activeFbUid = fbUser?.uid;
+  const activeRole = currentUser?.role_id;
+  const activeSkpd = currentUser?.skpd_id;
+
+  useEffect(() => {
+    if (!authReady || !activeFbUid || !isCloudConnected || needsFirestoreSeed || !activeRole) {
+      return;
+    }
+
+    const isAdminOrBud = activeRole === UserRole.ADMIN || activeRole === UserRole.BUD;
+    const unsubs: Array<() => void> = [];
+
+    const onListenerError = (op: OperationType, path: string, err: unknown) => {
+      try {
+        handleFirestoreError(err, op, path);
+      } catch (wrapped) {
+        setCloudSyncError(formatCloudError(wrapped));
+      }
+    };
+
+    // 1. Live SPM transactions
+    const spmQuery = isAdminOrBud
+      ? query(collection(db, "spms"), limit(150))
+      : query(collection(db, "spms"), where("skpd_id", "==", activeSkpd || "SKPD-1"), limit(150));
+
+    unsubs.push(
+      onSnapshot(
+        spmQuery,
+        (snapshot) => {
+          const next = snapshot.docs.map((d) => {
+            const raw = d.data() as Record<string, unknown>;
+            if (!createdAtCacheRef.current.spms) createdAtCacheRef.current.spms = {};
+            if (raw.createdAt) createdAtCacheRef.current.spms[d.id] = raw.createdAt;
+            return { ...raw, id: d.id } as SPM;
+          });
+          setSpms(next);
+        },
+        (err) => onListenerError(OperationType.LIST, "spms", err)
+      )
+    );
+
+    // 2. Live notifications scoped by role (and SKPD for PPK/Bendahara to satisfy Firestore rules)
+    const notifQuery =
+      activeRole === UserRole.ADMIN
+        ? query(collection(db, "notifications"), limit(100))
+        : activeRole === UserRole.BUD
+          ? query(collection(db, "notifications"), where("role_target", "==", UserRole.BUD), limit(100))
+          : query(
+              collection(db, "notifications"),
+              where("role_target", "==", activeRole),
+              where("skpd_id", "==", activeSkpd || "SKPD-1"),
+              limit(100)
+            );
+
+    unsubs.push(
+      onSnapshot(
+        notifQuery,
+        (snapshot) => {
+          const next = snapshot.docs
+            .map((d) => ({ ...(d.data() as Record<string, unknown>), id: d.id } as Notification))
+            .sort((a, b) => (b.timestamp || "").localeCompare(a.timestamp || ""));
+          setNotifications(next);
+        },
+        (err) => onListenerError(OperationType.LIST, "notifications", err)
+      )
+    );
+
+    // 3. Live audit trail for Admin & BUD
+    if (isAdminOrBud) {
+      unsubs.push(
+        onSnapshot(
+          query(collection(db, "audits"), limit(150)),
+          (snapshot) => {
+            const next = snapshot.docs
+              .map((d) => ({ ...(d.data() as Record<string, unknown>), id: d.id } as AuditTrail))
+              .sort((a, b) => (b.timestamp || "").localeCompare(a.timestamp || ""));
+            setAudits(next);
+          },
+          (err) => onListenerError(OperationType.LIST, "audits", err)
+        )
+      );
+    }
+
+    return () => {
+      unsubs.forEach((u) => u());
+    };
+  }, [authReady, activeFbUid, isCloudConnected, needsFirestoreSeed, activeRole, activeSkpd]);
 
   useEffect(() => {
     if (settings) {
@@ -109,7 +368,7 @@ export default function App() {
     }
   }, [users, currentUser]);
 
-  // Save changes wrapper
+  // Save changes wrapper (syncs to Firestore when connected, else localStorage simulation)
   const updateDatabase = (updates: {
     skpds?: SKPD[];
     users?: User[];
@@ -123,6 +382,17 @@ export default function App() {
     jenisDokumens?: JenisDokumenItem[];
     bankPencairans?: BankPencairanItem[];
   }) => {
+    const prevSkpds = skpds;
+    const prevUsers = users;
+    const prevPejabats = pejabats;
+    const prevSpms = spms;
+    const prevAudits = audits;
+    const prevNotifs = notifications;
+    const prevKategori = kategoriSpms;
+    const prevSumber = sumberDanas;
+    const prevJenis = jenisDokumens;
+    const prevBank = bankPencairans;
+
     if (updates.skpds) setSkpds(updates.skpds);
     if (updates.users) setUsers(updates.users);
     if (updates.pejabats) setPejabats(updates.pejabats);
@@ -136,6 +406,127 @@ export default function App() {
     if (updates.bankPencairans) setBankPencairans(updates.bankPencairans);
 
     saveStoredData(updates);
+
+    if (isCloudConnected && fbUser && !needsFirestoreSeed) {
+      const uid = fbUser.uid;
+      const cache = createdAtCacheRef.current;
+      const syncTasks: Promise<unknown>[] = [];
+
+      if (updates.settings) {
+        syncTasks.push(syncSettingsToFirestore(updates.settings));
+      }
+      if (updates.skpds) {
+        syncTasks.push(syncCollectionDiff("skpds", prevSkpds, updates.skpds, toSkpdPayload, cache.skpds || {}));
+      }
+      if (updates.pejabats) {
+        syncTasks.push(syncCollectionDiff("pejabats", prevPejabats, updates.pejabats, toPejabatPayload, cache.pejabats || {}));
+      }
+      if (updates.kategoriSpms) {
+        syncTasks.push(syncCollectionDiff("kategori_spms", prevKategori, updates.kategoriSpms, toKategoriPayload, cache.kategori_spms || {}));
+      }
+      if (updates.sumberDanas) {
+        syncTasks.push(syncCollectionDiff("sumber_danas", prevSumber, updates.sumberDanas, toSumberPayload, cache.sumber_danas || {}));
+      }
+      if (updates.jenisDokumens) {
+        syncTasks.push(syncCollectionDiff("jenis_dokumens", prevJenis, updates.jenisDokumens, toJenisDokumenPayload, cache.jenis_dokumens || {}));
+      }
+      if (updates.bankPencairans) {
+        syncTasks.push(syncCollectionDiff("bank_pencairans", prevBank, updates.bankPencairans, toBankPayload, cache.bank_pencairans || {}));
+      }
+      if (updates.users) {
+        syncTasks.push(
+          syncCollectionDiff(
+            "app_users",
+            prevUsers,
+            updates.users,
+            (u, isCreate, createdAt) => toAppUserPublicPayload(u, isCreate, createdAt),
+            cache.app_users || {}
+          ).then(async () => {
+            if (isCloudAdmin) {
+              for (const u of updates.users!) {
+                const prev = prevUsers.find((p) => p.id === u.id);
+                if (!prev || prev.email !== u.email || prev.no_hp !== u.no_hp) {
+                  await syncUserPrivateContact(u.id, u.email, u.no_hp, u.id);
+                }
+              }
+            }
+          })
+        );
+      }
+      if (updates.spms) {
+        syncTasks.push(
+          syncCollectionDiff(
+            "spms",
+            prevSpms,
+            updates.spms,
+            (s, isCreate, createdAt) => toSpmPayload(s, uid, isCreate, createdAt),
+            cache.spms || {},
+            isCloudAdmin
+          )
+        );
+      }
+      if (updates.audits) {
+        const prevIds = new Set(prevAudits.map((a) => a.id));
+        const newEntries = updates.audits.filter((a) => !prevIds.has(a.id));
+        for (const entry of newEntries) {
+          syncTasks.push(syncAuditAppend(entry, uid));
+        }
+      }
+      if (updates.notifications) {
+        const prevById = new Map<string, Notification>(prevNotifs.map((n) => [n.id, n]));
+        for (const n of updates.notifications) {
+          const prev = prevById.get(n.id);
+          if (!prev) {
+            syncTasks.push(syncNotificationCreate(n, uid));
+          } else if (!prev.read && n.read) {
+            syncTasks.push(syncNotificationReadState(n));
+          }
+        }
+      }
+
+      if (syncTasks.length > 0) {
+        void Promise.all(syncTasks)
+          .then(() => setCloudSyncError(""))
+          .catch((err) => {
+            setCloudSyncError(formatCloudError(err));
+          });
+      }
+    }
+  };
+
+  // Explicit one-time Firestore seed triggered by verified Admin
+  const handleInitializeFirestore = async () => {
+    if (!fbUser || !isCloudAdmin || isSeedingDb) return;
+    setIsSeedingDb(true);
+    setSeedMessage("");
+    try {
+      await seedInitialFirestoreDatabase(fbUser);
+      const { profile } = await ensureAuthUserProfile(fbUser);
+      const snap = await loadAllFirestoreData(profile);
+      createdAtCacheRef.current = snap.createdAtMap;
+      if (snap.settings) setSettings(snap.settings);
+      setSkpds(snap.skpds);
+      setUsers(snap.users.length > 0 ? snap.users : [profile]);
+      setPejabats(snap.pejabats);
+      setKategoriSpms(snap.kategoriSpms);
+      setSumberDanas(snap.sumberDanas);
+      setJenisDokumens(snap.jenisDokumens);
+      setBankPencairans(snap.bankPencairans);
+      setSpms(snap.spms);
+      setAudits(snap.audits);
+      setNotifications(snap.notifications);
+      setNeedsFirestoreSeed(false);
+      setSeedMessage("Database Firestore berhasil diinisialisasi lengkap.");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setSeedMessage(`Gagal inisialisasi Firestore: ${msg}`);
+    } finally {
+      setIsSeedingDb(false);
+    }
+  };
+
+  const handleGoogleLogin = async (user: FirebaseUser): Promise<{ ok: boolean; message?: string }> => {
+    return hydrateCloudSession(user, { recordLoginAudit: true, navigateToDashboard: true });
   };
 
   // Switch Active User / Simulator role
@@ -380,7 +771,8 @@ export default function App() {
           message: `Lembar SP2D No ${updatedSpm.nomor_sp2d} diterbitkan dan diproses pencairan ke penerima.`,
           read: false,
           type: "success",
-          skpd_id: updatedSpm.skpd_id
+          skpd_id: updatedSpm.skpd_id,
+          role_target: UserRole.BENDAHARA
         });
       } else if (updatedSpm.status === SPMStatus.SELESAI) {
         newNotifications.push({
@@ -390,7 +782,8 @@ export default function App() {
           message: `SP2D No ${updatedSpm.nomor_sp2d || updatedSpm.nomor_spm} telah selesai dan tersimpan dalam arsip.`,
           read: false,
           type: "success",
-          skpd_id: updatedSpm.skpd_id
+          skpd_id: updatedSpm.skpd_id,
+          role_target: UserRole.BENDAHARA
         });
       }
     }
@@ -549,6 +942,14 @@ export default function App() {
       };
       updateDatabase({ audits: [logoutAudit, ...audits] });
     }
+    if (isCloudConnected) {
+      void signOut(auth).catch(() => {});
+    }
+    hydratedUidRef.current = null;
+    setCloudSyncError("");
+    setIsCloudConnected(false);
+    setIsCloudAdmin(false);
+    setNeedsFirestoreSeed(false);
     setIsLoggedIn(false);
     setShowLoginPage(false);
     setCurrentUser(null);
@@ -585,6 +986,7 @@ export default function App() {
     return (
       <Login
         onLogin={handleLogin}
+        onGoogleLogin={handleGoogleLogin}
         systemName={settings.nama_aplikasi}
         settings={settings}
         users={users}
@@ -598,6 +1000,9 @@ export default function App() {
 
   const unreadNotifCount = visibleNotifications.filter((n) => !n.read).length;
   const activeSPMs = spms.filter((s) => !s.is_deleted);
+  const activeSelectedSPM = selectedSPM
+    ? activeSPMs.find((s) => s.id === selectedSPM.id) || null
+    : null;
   const scopedReportSPMs =
     currentUser.role_id === UserRole.ADMIN || currentUser.role_id === UserRole.BUD
       ? activeSPMs
@@ -740,13 +1145,15 @@ export default function App() {
         </div>
       </header>
 
-      {/* 2. PERSISTENT INTERACTIVE SIMULATOR MULTI-ROLE SWITCHER */}
-      <RoleSwitcher
-        currentUser={currentUser}
-        onUserChange={handleUserSessionChange}
-        users={users}
-        onResetData={handleResetSimulationData}
-      />
+      {/* 2. PERSISTENT INTERACTIVE SIMULATOR MULTI-ROLE SWITCHER (LOCAL MODE ONLY) */}
+      {!isCloudConnected && (
+        <RoleSwitcher
+          currentUser={currentUser}
+          onUserChange={handleUserSessionChange}
+          users={users}
+          onResetData={handleResetSimulationData}
+        />
+      )}
 
       {/* 3. APP VIEW LAYOUT SHELL WITH SIDEBAR */}
       <div className="flex-1 flex flex-col md:flex-row min-w-0 w-full max-w-full">
@@ -897,7 +1304,17 @@ export default function App() {
           <div className="mt-auto pt-6 border-t border-slate-100 text-xs text-slate-400 p-2.5 flex justify-between items-center">
             <div>
               <span>Mode Penyimpanan</span>
-              <span className="text-[10px] font-bold block text-emerald-600">Simulasi Lokal (Siap Supabase)</span>
+              <span
+                className={`text-[10px] font-bold block ${
+                  isCloudConnected ? "text-emerald-600" : "text-amber-600"
+                }`}
+              >
+                {isCloudConnected
+                  ? needsFirestoreSeed
+                    ? "Firestore (Siap Diinisialisasi)"
+                    : "Terhubung Cloud Firestore"
+                  : "Simulasi Lokal"}
+              </span>
             </div>
           </div>
         </nav>
@@ -907,6 +1324,65 @@ export default function App() {
           id="app-workspace-panel"
           className="flex-1 min-w-0 w-full max-w-7xl mx-auto p-3 sm:p-5 md:p-6 lg:p-8 overflow-x-hidden transition-all duration-300"
         >
+          {/* One-time Admin Firestore Database Initialization Banner */}
+          {isCloudConnected && isCloudAdmin && needsFirestoreSeed && (
+            <div className="mb-5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="flex items-start gap-3 min-w-0">
+                <Database className="h-5 w-5 text-[#1D4ED8] shrink-0 mt-0.5" />
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-[#0B1F3A]">
+                    Inisialisasi Database Cloud Firestore
+                  </p>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    Database Firestore Anda sudah aktif dan kosong. Klik tombol di samping untuk mengisi struktur lengkap (SKPD, Pejabat, Master Data, SPM, SP2D, Audit Trail, Notifikasi, dan Pengaturan).
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleInitializeFirestore}
+                disabled={isSeedingDb}
+                className="min-h-[40px] px-4 py-2 rounded-md bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer disabled:opacity-70"
+              >
+                {isSeedingDb ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <span>Menginisialisasi...</span>
+                  </>
+                ) : (
+                  <>
+                    <Database className="h-3.5 w-3.5" />
+                    <span>Isi Data Awal Firestore</span>
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+          {seedMessage && (
+            <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-800">
+              {seedMessage}
+            </div>
+          )}
+          {cloudSyncError && (
+            <div
+              role="alert"
+              className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-800 flex items-center justify-between gap-3"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0" />
+                <span className="break-words">{cloudSyncError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCloudSyncError("")}
+                className="text-rose-500 hover:text-rose-800 p-1 shrink-0 cursor-pointer"
+                aria-label="Tutup pesan error"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+
           {/* Dashboard View */}
           {activeView === "dashboard" && (
             <Dashboard
@@ -962,11 +1438,11 @@ export default function App() {
           )}
 
           {/* SPM DETAIL VIEW & ACTIVE EVALUATION PIPELINE */}
-          {activeView === "spm_detail" && selectedSPM && (
+          {activeView === "spm_detail" && activeSelectedSPM && (
             <SPMDetail
               currentUser={currentUser}
               skpds={skpds}
-              spm={selectedSPM}
+              spm={activeSelectedSPM}
               onUpdateSPM={handleUpdateSPMDetailActions}
               onBack={() => {
                 setActiveView("spm_list");

@@ -192,6 +192,16 @@ export function LandingPage({ settings, onEnterLogin }: LandingPageProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [previewTab, setPreviewTab] = useState<PreviewTab>("spm");
+  const [previewAutoPlay, setPreviewAutoPlay] = useState(true);
+
+  useEffect(() => {
+    if (!previewAutoPlay) return;
+    const order: PreviewTab[] = ["spm", "alur", "sp2d"];
+    const timer = window.setInterval(() => {
+      setPreviewTab((prev) => order[(order.indexOf(prev) + 1) % order.length]);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [previewAutoPlay]);
 
   const pageRef = useRef<HTMLDivElement>(null);
   const progressBarFillRef = useRef<HTMLDivElement>(null);
@@ -697,30 +707,39 @@ export function LandingPage({ settings, onEnterLogin }: LandingPageProps) {
               {/* Left Editorial Column */}
               <div className="lg:col-span-5 space-y-6 min-w-0">
                 <div ref={heroCopyRef} className="space-y-6 will-change-transform">
-                  <div className="flex items-center gap-3">
-                    <span className="h-[1px] w-7 bg-[#A67C37]" aria-hidden="true" />
+                  <div className="flex items-center gap-3 gov-hero-rise" style={{ animationDelay: "40ms" }}>
+                    <span className="h-[1px] w-7 bg-[#A67C37] gov-line-draw" aria-hidden="true" />
                     <span className="text-[11px] font-semibold tracking-[0.14em] uppercase text-slate-600">
                       Sistem Informasi Keuangan Daerah
                     </span>
                   </div>
 
-                  <h1 className="text-[clamp(2.15rem,3.8vw,3.35rem)] font-bold tracking-[-0.025em] text-[#0B1F3A] leading-[1.1] [text-wrap:balance]">
+                  <h1
+                    className="text-[clamp(2.15rem,3.8vw,3.35rem)] font-bold tracking-[-0.025em] text-[#0B1F3A] leading-[1.1] [text-wrap:balance] gov-hero-rise"
+                    style={{ animationDelay: "120ms" }}
+                  >
                     Digitalisasi Pengajuan dan Pencairan SPM hingga SP2D.
                   </h1>
 
-                  <p className="text-[15px] sm:text-base text-slate-600 leading-[1.7] max-w-lg">
+                  <p
+                    className="text-[15px] sm:text-base text-slate-600 leading-[1.7] max-w-lg gov-hero-rise"
+                    style={{ animationDelay: "200ms" }}
+                  >
                     Layanan digital {pemerintahDaerah} untuk menyusun pengajuan, memeriksa kelengkapan berkas, menjalankan verifikasi dan validasi berjenjang, serta mencatat penerbitan SP2D secara tertib dan terdokumentasi.
                   </p>
                 </div>
 
                 <div ref={heroBtnRowRef} className="space-y-5 will-change-transform">
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                  <div
+                    className="flex flex-col sm:flex-row sm:items-center gap-3 gov-hero-rise"
+                    style={{ animationDelay: "280ms" }}
+                  >
                     <button
                       type="button"
                       onClick={onEnterLogin}
                       data-magnetic="6"
                       data-cursor="button"
-                      className="gov-magnetic w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-offset-2"
+                      className="gov-magnetic gov-btn-shimmer w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-offset-2"
                     >
                       <span>Masuk ke Sistem</span>
                       <ArrowRight className="h-4 w-4" />
@@ -736,7 +755,10 @@ export function LandingPage({ settings, onEnterLogin }: LandingPageProps) {
                     </button>
                   </div>
 
-                  <p className="pt-4 border-t border-slate-200/70 text-xs text-slate-500 flex flex-wrap items-center gap-x-2.5 gap-y-1 tabular-nums">
+                  <p
+                    className="pt-4 border-t border-slate-200/70 text-xs text-slate-500 flex flex-wrap items-center gap-x-2.5 gap-y-1 tabular-nums gov-hero-rise"
+                    style={{ animationDelay: "360ms" }}
+                  >
                     <span>{pemerintahDaerah}</span>
                     <span aria-hidden="true" className="text-slate-300">·</span>
                     <span>Tahun Anggaran {tahunAnggaran}</span>
@@ -757,8 +779,10 @@ export function LandingPage({ settings, onEnterLogin }: LandingPageProps) {
                 >
                   <div
                     data-mouse-parallax="-14"
-                    className="w-full h-full rounded-xl border border-slate-200 bg-[#F1F5F9] will-change-transform"
-                  />
+                    className="w-full h-full will-change-transform"
+                  >
+                    <div className="w-full h-full rounded-xl border border-slate-200 bg-[#F1F5F9] gov-float-slow" />
+                  </div>
                 </div>
                 {/* Background geometric document plate B */}
                 <div
@@ -769,8 +793,10 @@ export function LandingPage({ settings, onEnterLogin }: LandingPageProps) {
                 >
                   <div
                     data-mouse-parallax="16"
-                    className="w-full h-full rounded-xl border border-[#C59B52]/35 bg-[#0B1F3A]/[0.04] will-change-transform"
-                  />
+                    className="w-full h-full will-change-transform"
+                  >
+                    <div className="w-full h-full rounded-xl border border-[#C59B52]/35 bg-[#0B1F3A]/[0.04] gov-float-reverse" />
+                  </div>
                 </div>
 
                 <div
@@ -779,7 +805,7 @@ export function LandingPage({ settings, onEnterLogin }: LandingPageProps) {
                 >
                   <div
                     data-mouse-parallax="5"
-                    className="will-change-transform"
+                    className="will-change-transform gov-hero-card-in"
                   >
                     <div
                       data-cursor="visual"
@@ -794,7 +820,8 @@ export function LandingPage({ settings, onEnterLogin }: LandingPageProps) {
                         Ruang Kerja Administrasi · {namaAplikasi}
                       </span>
                     </div>
-                    <span className="text-[11px] text-slate-300 whitespace-nowrap shrink-0">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 whitespace-nowrap shrink-0">
+                      <span className="h-2 w-2 rounded-full bg-[#60A5FA] gov-pulse-dot" aria-hidden="true" />
                       Ilustrasi Antarmuka
                     </span>
                   </div>
@@ -817,15 +844,23 @@ export function LandingPage({ settings, onEnterLogin }: LandingPageProps) {
                           role="tab"
                           type="button"
                           aria-selected={active}
-                          onClick={() => setPreviewTab(tab.id)}
+                          onClick={() => {
+                            setPreviewAutoPlay(false);
+                            setPreviewTab(tab.id);
+                          }}
                           className={`relative pb-2.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                             active ? "text-[#0B1F3A]" : "text-slate-500 hover:text-slate-800"
                           }`}
                         >
                           {tab.label}
                           <span
+                            key={active && previewAutoPlay ? `${tab.id}-progress` : `${tab.id}-static`}
                             className={`absolute left-0 right-0 bottom-0 h-[2px] bg-[#1D4ED8] origin-left transition-transform duration-200 ${
-                              active ? "scale-x-100" : "scale-x-0"
+                              active
+                                ? previewAutoPlay
+                                  ? "gov-tab-progress"
+                                  : "scale-x-100"
+                                : "scale-x-0"
                             }`}
                             aria-hidden="true"
                           />

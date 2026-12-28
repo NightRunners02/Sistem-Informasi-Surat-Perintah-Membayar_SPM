@@ -358,7 +358,7 @@ export const AdminMasterData: React.FC<AdminMasterDataProps> = ({
         // Clear assignment, can turn off user as well
         return {
           ...u,
-          skpd_id: "",
+          skpd_id: "ALL",
           is_active: u.role_id === UserRole.ADMIN ? true : false // Disable non-admin associated with deleted SKPD
         };
       }
@@ -3425,10 +3425,44 @@ export const AdminMasterData: React.FC<AdminMasterDataProps> = ({
                                 }
                                 const reader = new FileReader();
                                 reader.onloadend = () => {
-                                  if (typeof reader.result === "string") {
-                                    setSysLogoUrl(reader.result);
-                                    triggerToast("Citra logo daerah berhasil dimuat ke memori!");
+                                  if (typeof reader.result !== "string") return;
+                                  const rawUrl = reader.result;
+                                  if (rawUrl.length <= 12000) {
+                                    setSysLogoUrl(rawUrl);
+                                    triggerToast("Citra logo daerah berhasil dimuat!");
+                                    return;
                                   }
+                                  const img = new window.Image();
+                                  img.onload = () => {
+                                    const maxDim = 128;
+                                    const scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
+                                    const canvas = document.createElement("canvas");
+                                    canvas.width = Math.max(1, Math.round(img.width * scale));
+                                    canvas.height = Math.max(1, Math.round(img.height * scale));
+                                    const ctx = canvas.getContext("2d");
+                                    if (!ctx) {
+                                      triggerToast("Gagal memproses gambar logo.", true);
+                                      return;
+                                    }
+                                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                                    const compressed = canvas.toDataURL("image/webp", 0.82);
+                                    if (compressed.length <= 12000) {
+                                      setSysLogoUrl(compressed);
+                                      triggerToast("Citra logo daerah berhasil dikompresi & dimuat!");
+                                    } else {
+                                      const fallbackJpg = canvas.toDataURL("image/jpeg", 0.72);
+                                      if (fallbackJpg.length <= 12000) {
+                                        setSysLogoUrl(fallbackJpg);
+                                        triggerToast("Citra logo daerah berhasil dikompresi & dimuat!");
+                                      } else {
+                                        triggerToast("Ukuran logo terlalu besar untuk disimpan. Gunakan gambar lebih sederhana atau URL eksternal.", true);
+                                      }
+                                    }
+                                  };
+                                  img.onerror = () => {
+                                    triggerToast("Format file gambar tidak valid.", true);
+                                  };
+                                  img.src = rawUrl;
                                 };
                                 reader.readAsDataURL(file);
                               }

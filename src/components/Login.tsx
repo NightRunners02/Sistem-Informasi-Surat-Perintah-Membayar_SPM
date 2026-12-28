@@ -19,10 +19,13 @@ import {
   FileCheck2,
   Clock,
 } from "lucide-react";
+import { signInWithPopup, User as FirebaseUser } from "firebase/auth";
+import { auth, googleProvider } from "../lib/firebase";
 import { SystemSettings, User as AppUser } from "../types";
 
 interface LoginProps {
   onLogin: (username: string) => { ok: boolean; message?: string } | void;
+  onGoogleLogin?: (fbUser: FirebaseUser) => Promise<{ ok: boolean; message?: string }>;
   systemName: string;
   settings: SystemSettings;
   users?: AppUser[];
@@ -36,15 +39,41 @@ const PREVIEW_STAGES = [
   { code: "04", label: "Penerbitan SP2D", status: "Siap Arsip" },
 ];
 
-export function Login({ onLogin, settings, users = [], onBackToHome }: LoginProps) {
+export function Login({ onLogin, onGoogleLogin, settings, users = [], onBackToHome }: LoginProps) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<{ username?: string; password?: string }>({});
   const [success, setSuccess] = useState(false);
+
+  const handleGoogleSignIn = async () => {
+    if (isLoading || isGoogleLoading || success || !onGoogleLogin) return;
+    setError("");
+    setFieldErrors({});
+    setIsGoogleLoading(true);
+    try {
+      const cred = await signInWithPopup(auth, googleProvider);
+      const result = await onGoogleLogin(cred.user);
+      if (!result.ok) {
+        setError(result.message || "Gagal masuk dengan akun Google.");
+        setIsGoogleLoading(false);
+        return;
+      }
+      setSuccess(true);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes("popup-closed-by-user") || msg.includes("cancelled-popup-request")) {
+        setError("Jendela masuk Google ditutup sebelum proses selesai.");
+      } else {
+        setError("Gagal menghubungkan akun Google ke Firebase. Silakan coba kembali.");
+      }
+      setIsGoogleLoading(false);
+    }
+  };
 
   const currentYear = new Date().getFullYear();
 
@@ -310,6 +339,42 @@ export function Login({ onLogin, settings, users = [], onBackToHome }: LoginProp
               Silakan masuk menggunakan akun yang telah terdaftar untuk melanjutkan.
             </p>
           </div>
+
+          {/* Google Sign-In (Connected to Cloud Firestore) */}
+          {onGoogleLogin && (
+            <div className="mb-6 space-y-4">
+              <button
+                type="button"
+                onClick={handleGoogleSignIn}
+                disabled={isLoading || isGoogleLoading || success}
+                className="w-full min-h-[48px] px-5 py-3 rounded-md bg-[#0B1F3A] text-white text-sm font-semibold hover:bg-[#16335B] active:translate-y-px transition-all duration-150 disabled:opacity-70 disabled:pointer-events-none flex items-center justify-center gap-2.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-offset-2"
+              >
+                {isGoogleLoading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    <span>Menghubungkan ke Firestore...</span>
+                  </>
+                ) : (
+                  <>
+                    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        fill="#FFFFFF"
+                        d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"
+                      />
+                    </svg>
+                    <span>Masuk dengan Google (Firestore)</span>
+                  </>
+                )}
+              </button>
+              <div className="relative flex items-center">
+                <div className="flex-grow border-t border-slate-200" />
+                <span className="shrink-0 px-3 text-[11px] font-medium text-slate-400 uppercase tracking-wider">
+                  Atau Simulasi Lokal
+                </span>
+                <div className="flex-grow border-t border-slate-200" />
+              </div>
+            </div>
+          )}
 
           {/* Form */}
           <form onSubmit={handleSubmit} noValidate className="space-y-5">
